@@ -1,0 +1,18 @@
+-- Run in the administrator's existing psql session. Only a fresh private schema is writable by the test.
+\set ON_ERROR_STOP on
+\connect gnss_map_matching
+SELECT 'gnss_step16_' || pg_backend_pid() || '_' || floor(extract(epoch from clock_timestamp()))::bigint AS test_schema \gset
+BEGIN;
+CREATE SCHEMA :"test_schema";
+SET LOCAL search_path TO :"test_schema";
+\ir postgres_schema.sql
+GRANT USAGE ON SCHEMA :"test_schema" TO gnss_user;
+GRANT SELECT, INSERT, UPDATE ON gnss_trajectories TO gnss_user;
+GRANT SELECT, INSERT, DELETE ON gnss_processing_runs, gnss_classification_points TO gnss_user;
+GRANT USAGE ON SEQUENCE gnss_classification_points_id_seq TO gnss_user;
+COMMIT;
+\setenv GNSS_STEP16_SCHEMA :test_schema
+\! E:/GNSS/.venv/Scripts/python.exe -B E:/GNSS/backend/tests/test_step16_database.py
+\setenv GNSS_STEP16_SCHEMA
+DROP SCHEMA :"test_schema" CASCADE;
+\echo Isolated test schema removed. Check the Python PASS or FAIL message above.

@@ -1,0 +1,5 @@
+trajectory_id,input_epochs,valid_epochs,dropped_or_invalid_epochs,duplicate_keys_input,duration_sec,anchors_1hz,mean_ehpe_m,p95_ehpe_m,max_ehpe_m,mean_sog_mps,set_f_highway,set_f_service_road,set_f_urban_arterial,set_f_uncertain,set_f_run_id,set_a_sec,set_f_sec,set_g_sec,total_traj_sec,rss_mb_after,peak_rss_mb,v2_parity_max_diff,v2_nan_mask_mismatches,infinite_features
+trajectory_01,70341,70341,0,0,7034.0,7035,0.297,1.08,15.98,10.767,1183,335,4230,1287,RUN_864c5f39dccfb336,47.727,83.471,91.053,263.77,-1.0,-1.0,0.0,0,0
+trajectory_02,85561,85561,0,0,8556.0,8557,0.466,2.14,23.17,9.375,1097,945,4915,1600,RUN_88bd5a0d8ba295ff,128.604,126.896,127.448,489.28,-1.0,-1.0,0.0,0,0
+trajectory_03,70411,70411,0,0,7041.0,7042,0.979,4.51,47.28,9.648,1118,336,4133,1455,RUN_5b93be7759ddbca5,103.49,101.598,103.991,387.88,-1.0,-1.0,0.0,0,0
+trajectory_04,79901,79901,0,0,7990.0,7991,2.923,20.82,65.53,8.624,1135,361,4644,1851,RUN_6d9fbeb4a656fd57,122.845,125.97,120.296,464.46,-1.0,-1.0,0.0,0,0

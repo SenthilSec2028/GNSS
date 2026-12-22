@@ -1,0 +1,84 @@
+==============================================================================
+ROAD LABEL STATUS AUDIT — ml_features.csv
+==============================================================================
+Generated (UTC): 2026-11-30 16:03:17 UTC
+Source File    : data/processed/ml_features.csv
+Total Records  : 3,145,725
+
+1. road_label — NULL vs NON-NULL
+------------------------------------------------------------------------------
+  Non-null values : 0
+  Null/NaN values : 3,145,725
+
+2. road_label — UNIQUE VALUE COUNTS
+------------------------------------------------------------------------------
+  NaN                 :    3,145,725 (100.00%)
+
+3. label_status — UNIQUE VALUE COUNTS
+------------------------------------------------------------------------------
+  unlabeled           :    3,145,725 (100.00%)
+
+4. HIGHWAY / SERVICE-ROAD / UNKNOWN IDENTIFICATION
+------------------------------------------------------------------------------
+  Highway-class matches (motorway + motorway_link)  :    3,099,071 (98.52%)
+  Service-road matches (service)                    :            0 (0.00%)
+  Intermediate roads (primary/secondary/etc.)       :       46,654 (1.48%)
+  Other / unrecognized                              :            0 (0.00%)
+
+  matched_highway distribution:
+    motorway            :    2,695,130 (85.68%)
+    motorway_link       :      403,941 (12.84%)
+    primary             :       46,654 (1.48%)
+
+5. CHECK: WERE LABELS GENERATED USING OSM ROAD CATEGORIES?
+------------------------------------------------------------------------------
+  RESULT: NO.
+  road_label is entirely NaN (100% null). No labels were assigned from
+  matched_highway or any other OSM tag. The dataset is explicitly unlabeled.
+
+6. CHECK: WERE LABELS GENERATED USING SPEED THRESHOLDS?
+------------------------------------------------------------------------------
+  RESULT: NO.
+  road_label is entirely NaN. No speed-based heuristic labeling was applied.
+
+7. LABEL LEAKAGE & INCORRECT ROAD ASSIGNMENT ANALYSIS
+------------------------------------------------------------------------------
+  a) POTENTIAL MISMATCHES: 'primary' road matches (46,654 obs)
+     These likely correspond to vehicles on the US-101 mainline or ramps
+     near grade-separated crossings (e.g., Lankershim Blvd overpass).
+     Speed (m/s): min=0.000, mean=9.690, max=29.047
+     Snap distance (m): mean=3.042, p95=6.851, max=11.452
+     Lane_ID distribution: {1: 16228, 2: 7985, 3: 904, 4: 5534, 5: 12228, 6: 3775}
+     RISK: Geometric nearest-road matching can assign the wrong road when
+     a highway passes under/over a surface street within ~15 m vertical.
+
+  b) SPEED OVERLAP BETWEEN MATCHED HIGHWAY CATEGORIES:
+     motorway          : n= 2,695,130  speed_mps  min=0.00  p05=1.52  median=9.44  p95=16.76  max=29.05
+     motorway_link     : n=   403,941  speed_mps  min=0.00  p05=2.03  median=11.17  p95=16.88  max=29.05
+     primary           : n=    46,654  speed_mps  min=0.00  p05=1.52  median=10.17  p95=16.77  max=29.05
+     NOTE: Significant speed overlap between categories confirms that
+     speed alone cannot distinguish highway from service-road traffic.
+
+  c) FEATURE LEAKAGE CHECK:
+     matched_highway is included as a PREDICTIVE feature, not a label.
+     If matched_highway were used as a training label AND simultaneously
+     kept as a feature, this would constitute label leakage.
+     CURRENT STATUS: road_label is 100% NaN (no labels exist), so no
+     leakage is currently possible. When labels are introduced, ensure
+     matched_highway is excluded from X if it was used to derive labels.
+
+==============================================================================
+SUMMARY
+==============================================================================
+  road_label          : 100% NaN — FULLY UNLABELED DATASET
+  label_status        : 100% 'unlabeled'
+  OSM-based labeling  : NOT applied
+  Speed-based labeling: NOT applied
+  Label leakage       : NONE (no labels exist)
+  Potential mismatches: 46,654 observations matched to 'primary'
+                        near grade-separated crossings (geometric ambiguity)
+
+  CONCLUSION: The ML feature dataset is correctly unlabeled. Supervised
+  training requires external ground-truth labels from GNSS trajectories
+  collected on corridors with both highways and parallel service roads.
+==============================================================================

@@ -1,0 +1,28 @@
+[project]
+name = "gnss-map-matching"
+version = "0.1.0"
+description = "AI-powered GNSS map-matching system to classify vehicle movement between highways and service roads"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Your Name", email = "you@example.com" }]
+readme = "README.md"
+dependencies = [
+    "geopandas>=1.2.0",
+    "matplotlib>=3.11.2",
+    "osmnx>=2.1.2",
+    "pandas>=3.1.1",
+    "scikit-learn>=1.9.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests", "ml/tests"]
+pythonpath = ["backend"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "ml"]

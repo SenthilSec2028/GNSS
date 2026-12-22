@@ -1,0 +1,125 @@
+==============================================================================
+SERVICE ROAD COVERAGE AUDIT — NGSIM US-101 STUDY AREA
+==============================================================================
+Generated (UTC): 2026-11-30 16:05:45 UTC
+
+1. NGSIM TRAJECTORY BOUNDING BOX
+------------------------------------------------------------------------------
+  Total trajectory observations : 3,145,725
+  UTM (EPSG:32611) bounds:
+    X (easting)  : 374099.95 — 374606.62 m  (width: 506.67 m)
+    Y (northing) : 3778011.27 — 3778484.39 m  (height: 473.12 m)
+  WGS-84 (EPSG:4326) equivalent:
+    SW corner    : (34.135403°N, -118.365447°W)
+    NE corner    : (34.139730°N, -118.360021°W)
+  Corridor dimensions: ~507 m wide × ~473 m long
+
+2. OSM ROAD NETWORK — FEATURE COUNTS BY HIGHWAY CATEGORY
+------------------------------------------------------------------------------
+  Total OSM road features : 8,972
+  Total road length       : 150,740.8 m (150.74 km)
+
+  OSM highway tag      Features   Total Length (m)
+  ------------------ ---------- ------------------
+  service                 7,613          116,502.5
+  primary                   544           12,087.6
+  secondary                 425            8,760.1
+  motorway_link             232            5,597.4
+  motorway                  158            7,793.1
+
+3. SERVICE ROADS IN OSM DOWNLOAD
+------------------------------------------------------------------------------
+  Service road features   : 7,613
+  Service road total length: 116,502.5 m (116.50 km)
+  Service road UTM bounds:
+    X: 373261.30 — 376118.75 m
+    Y: 3776995.30 — 3779673.32 m
+  Service roads intersecting trajectory bbox: 296
+
+4. SERVICE ROAD PROXIMITY ANALYSIS
+------------------------------------------------------------------------------
+  Trajectory convex hull area : 16,978.4 m²
+  Distance from trajectory hull to nearest service road:
+    Min  : 13.64 m
+    P05  : 127.95 m
+    P25  : 506.47 m
+    Median: 818.32 m
+    P75  : 1075.35 m
+    P95  : 1409.72 m
+    Max  : 2080.04 m
+
+  Service roads within  50 m of trajectory hull: 133 features (2,285.9 m)
+  Service roads within 100 m of trajectory hull: 315 features (5,572.2 m)
+  Service roads within 250 m of trajectory hull: 805 features (13,745.8 m)
+
+  Point-level analysis (sampled 101,475 of 3,145,725 observations):
+  Distance from sampled trajectory points to nearest service road:
+    Min    : 14.45 m
+    P05    : 22.91 m
+    Median : 35.21 m
+    Mean   : 37.44 m
+    P95    : 62.97 m
+    Max    : 78.06 m
+
+  Sampled trajectory points within  50 m of a service road: 87,395 (86.12%)
+  Sampled trajectory points within 100 m of a service road: 101,475 (100.00%)
+  Sampled trajectory points within 250 m of a service road: 101,475 (100.00%)
+
+  10 CLOSEST SERVICE ROADS TO TRAJECTORY AREA:
+  #      Dist (m)   Length (m) OSM ID         Name                          
+  ---- ---------- ------------ -------------- ------------------------------
+  1         13.64          9.2 771334724      (unnamed)                     
+  2         13.64         13.4 771334724      (unnamed)                     
+  3         13.64          9.2 771334724      (unnamed)                     
+  4         13.64         13.4 771334724      (unnamed)                     
+  5         14.76         46.1 380875587      (unnamed)                     
+  6         14.76          6.0 380875588      (unnamed)                     
+  7         14.76         44.5 380875587      (unnamed)                     
+  8         14.76         46.1 380875587      (unnamed)                     
+  9         14.76          6.0 380875588      (unnamed)                     
+  10        14.76         44.5 380875587      (unnamed)                     
+
+5. SERVICE ROAD CHARACTERISTICS
+------------------------------------------------------------------------------
+  OSM 'service' sub-tag distribution:
+    NaN (unspecified)             : 4,353
+    driveway                      : 1,656
+    parking_aisle                 : 1,140
+    alley                         : 282
+    emergency_access              : 162
+    drive-through                 : 20
+
+  OSM 'access' tag distribution:
+    private                       : 4,627
+    NaN (unspecified)             : 2,544
+    destination                   : 198
+    no                            : 148
+    customers                     : 88
+    permissive                    : 4
+    yes                           : 4
+
+6. CONCLUSION
+==============================================================================
+  Service roads ARE present within 50 m of the trajectory area.
+  Nearest service road: 13.64 m from trajectory hull.
+  Service roads within 50 m / 100 m / 250 m: 133 / 315 / 805
+
+  HOWEVER, critical caveats apply:
+  - NGSIM trajectories are camera-derived (not GNSS), 10 Hz, and
+    cover only the US-101 mainline freeway + ramps (Lanes 1-8).
+  - Nearby OSM service roads are typically parking lot driveways,
+    studio access roads, or alleys — NOT parallel frontage/service
+    roads carrying through traffic alongside the freeway.
+  - No NGSIM vehicle trajectories were actually recorded ON these
+    service roads; there is no labeled service-road traffic.
+
+  VERDICT: While OSM service roads exist geographically near the
+  US-101 corridor, the NGSIM dataset does NOT contain vehicle
+  trajectories on those roads. The dataset CANNOT reliably support
+  supervised highway-versus-service-road classification.
+
+  RECOMMENDATION:
+  To build a highway vs. service-road classifier, acquire real GNSS
+  trajectories from corridors where vehicles travel on BOTH a highway
+  AND a parallel service/frontage road, with verified ground-truth labels.
+==============================================================================

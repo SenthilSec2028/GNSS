@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GNSS Map-Matching &amp; AI Road Classification — Step 13</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --bg-root: #070d19;
+      --bg-panel: #0f172a;
+      --bg-card: #162033;
+      --bg-hover: #1e293b;
+      --border: #253349;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --hw: #38bdf8;
+      --sr: #34d399;
+      --art: #a78bfa;
+      --loc: #2dd4bf;
+      --oth: #64748b;
+      --unc: #fbbf24;
+      --raw: #f43f5e;
+      --near: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-root);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-rows: 58px 1fr;
+      height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(90deg, #0b1326 0%, #101b33 60%, #0d172c 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand .sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dim);
+    }
+    .pill.ok .dot { background: var(--sr); box-shadow: 0 0 6px var(--sr); }
+    .pill.warn { border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+    .pill.warn .dot { background: var(--unc); }
+    .pill.err { border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
+    .pill.err .dot { background: var(--danger); }
+
+    /* ── Body grid ── */
+    .workspace {
+      display: grid;
+      grid-template-columns: 332px 1fr;
+      min-height: 0;
+    }
+
+    /* ── Sidebar ── */
+    aside.sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    label.fld {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      margin-top: 6px;
+    }
+    label.fld:first-of-type { margin-top: 0; }
+    select, input[type="number"], input[type="text"], input[type="file"] {
+      width: 100%;
+      background: #0b1222;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--accent); }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #04121d; }
+    .btn-primary:hover:not(:disabled) { background: #38bdf8; }
+    .btn-secondary {
+      background: #1e293b;
+      color: var(--text);
+      border-color: #334155;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #27364c; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--hw);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(56, 189, 248, 0.1); }
+
+    .mini-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 8px;
+      background: #0b1222;
+      padding: 3px;
+      border-radius: 6px;
+    }
+    .mini-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .mini-tab.active { background: var(--bg-hover); color: #f8fafc; }
+
+    .model-option {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      padding: 7px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #0d1527;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: border-color 0.12s ease;
+    }
+    .model-option:last-of-type { margin-bottom: 0; }
+    .model-option.selected { border-color: var(--hw); background: rgba(56, 189, 248, 0.08); }
+    .model-option input { margin-top: 2px; accent-color: var(--hw); }
+    .model-option .mname { font-weight: 600; font-size: 12px; color: #f1f5f9; }
+    .model-option .mmeta { font-size: 10.5px; color: var(--muted); }
+    .badge-def {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--hw);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .legend-grid { display: flex; flex-direction: column; gap: 5px; }
+    .leg-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+    .leg-left { display: flex; align-items: center; gap: 8px; }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .swatch-line {
+      width: 18px;
+      height: 0;
+      border-top: 3px dashed var(--raw);
+      flex-shrink: 0;
+    }
+    .swatch-dotline {
+      width: 18px;
+      height: 0;
+      border-top: 3px dotted var(--near);
+      flex-shrink: 0;
+    }
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+      cursor: pointer;
+    }
+    .chk-row input { accent-color: var(--accent); }
+    .disclaimer {
+      font-size: 10.5px;
+      color: #94a3b8;
+      background: rgba(251, 191, 36, 0.06);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      border-radius: 7px;
+      padding: 8px 9px;
+      line-height: 1.4;
+    }
+
+    /* ── Main column ── */
+    main.content {
+      display: grid;
+      grid-template-rows: auto minmax(340px, 1.3fr) minmax(220px, 0.85fr);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px 12px;
+      background: #0a1120;
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+    .kpi .klabel {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi .kval {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi .ksub {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .map-wrap {
+      position: relative;
+      min-height: 0;
+      background: #050a14;
+      border-bottom: 1px solid var(--border);
+    }
+    #map { width: 100%; height: 100%; }
+    .map-overlay-bar {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 600;
+      display: flex;
+      gap: 6px;
+    }
+    .map-btn {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .map-btn.active { border-color: var(--hw); color: var(--hw); }
+
+    .loading-shade {
+      position: absolute;
+      inset: 0;
+      z-index: 800;
+      background: rgba(7, 13, 25, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .loading-shade.show { display: flex; }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(56, 189, 248, 0.25);
+      border-top-color: var(--hw);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Bottom analytics ── */
+    .analytics {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      min-height: 0;
+      background: var(--bg-panel);
+    }
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-right: 1px solid var(--border);
+      padding: 9px 12px;
+    }
+    .pane:last-child { border-right: none; }
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      flex-shrink: 0;
+    }
+    .tab-bar { display: flex; gap: 4px; flex-wrap: wrap; }
+    .tab-btn {
+      background: #0b1222;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(56, 189, 248, 0.14); color: var(--hw); border-color: rgba(56, 189, 248, 0.45); }
+
+    .chart-box {
+      position: relative;
+      flex: 1;
+      min-height: 120px;
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    #profileCanvas { width: 100%; height: 100%; display: block; }
+    .canvas-tip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 10.5px;
+      color: #f1f5f9;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .tab-panel { display: none; flex: 1; min-height: 0; overflow: auto; }
+    .tab-panel.active { display: block; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 5px 7px;
+      text-align: left;
+      border-bottom: 1px solid #1d2a40;
+      white-space: nowrap;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #0e172a;
+      color: var(--muted);
+      font-weight: 600;
+      z-index: 1;
+    }
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.clickable:hover { background: var(--bg-hover); }
+
+    .tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .tag-HIGHWAY { background: rgba(56, 189, 248, 0.16); color: var(--hw); }
+    .tag-SERVICE_ROAD { background: rgba(52, 211, 153, 0.16); color: var(--sr); }
+    .tag-URBAN_ARTERIAL_OR_COLLECTOR { background: rgba(167, 139, 250, 0.16); color: var(--art); }
+    .tag-LOCAL_STREET { background: rgba(45, 212, 191, 0.16); color: var(--loc); }
+    .tag-OTHER_ROAD { background: rgba(100, 116, 139, 0.22); color: #cbd5e1; }
+    .tag-UNCERTAIN { background: rgba(251, 191, 36, 0.16); color: var(--unc); }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 56px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 11px;
+    }
+    .bar-track {
+      height: 10px;
+      background: #0b1222;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #1d2a40;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      z-index: 1200;
+      max-width: 440px;
+      background: #17233a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+    .toast.show { display: block; }
+    .toast.error { border-color: rgba(239, 68, 68, 0.65); background: #2b1318; color: #fecaca; }
+    .toast.ok { border-color: rgba(52, 211, 153, 0.55); }
+
+    /* Leaflet dark popup */
+    .leaflet-popup-content-wrapper {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 8px;
+    }
+    .leaflet-popup-tip { background: #0f172a; }
+    .pop-tbl td { padding: 2px 6px 2px 0; border: none; font-size: 11px; white-space: normal; }
+    .pop-tbl td:first-child { color: #94a3b8; font-weight: 600; white-space: nowrap; }
+
+    @media (max-width: 1150px) {
+      .workspace { grid-template-columns: 280px 1fr; }
+      .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .analytics { grid-template-columns: 1fr; overflow-y: auto; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <div class="brand">
+      <h1>DEVELOPING MAP-MATCHING: AI–ML TECHNIQUES FOR CLASSIFYING HIGHWAY AND SERVICE ROAD</h1>
+      <div class="sub">Step 13 Integrated End-to-End Prototype &bull; HMM Viterbi Map Matching &amp; Frozen Step 12 Ensembles</div>
+    </div>
+    <div class="status-strip">
+      <div class="pill" id="pillModels"><span class="dot"></span><span>Models: loading…</span></div>
+      <div class="pill" id="pillDb"><span class="dot"></span><span>DB: checking…</span></div>
+      <div class="pill ok" id="pillOsm"><span class="dot"></span><span id="osmCountText">OSM: —</span></div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <!-- Data input -->
+      <div class="card">
+        <div class="card-title">1. GNSS Trajectory Input</div>
+        <div class="mini-tabs">
+          <button class="mini-tab active" data-src="sample" onclick="switchInputTab('sample')">Seattle Sample</button>
+          <button class="mini-tab" data-src="upload" onclick="switchInputTab('upload')">Upload CSV</button>
+        </div>
+
+        <div id="inputSample">
+          <label class="fld" for="sampleSelect">Amazon Precision GNSS Trajectory</label>
+          <select id="sampleSelect"></select>
+          <div class="row-2">
+            <div>
+              <label class="fld" for="startEpoch">Start Epoch (10 Hz)</label>
+              <input type="number" id="startEpoch" value="0" min="0" step="100" />
+            </div>
+            <div>
+              <label class="fld" for="maxEpochs">Slice Epochs (≤100k)</label>
+              <input type="number" id="maxEpochs" value="2500" min="100" max="100000" step="100" />
+            </div>
+          </div>
+          <button class="btn btn-secondary" id="btnLoadSample" onclick="loadSample()">Load Sample Slice</button>
+        </div>
+
+        <div id="inputUpload" style="display:none;">
+          <label class="fld" for="csvFile">GNSS CSV (Amazon or lat/lon/timestamp)</label>
+          <input type="file" id="csvFile" accept=".csv,text/csv" />
+          <label class="fld" for="customTid">Trajectory ID (optional)</label>
+          <input type="text" id="customTid" placeholder="e.g. drive_test_01" />
+          <button class="btn btn-secondary" id="btnUploadCsv" onclick="uploadCsv()">Upload GNSS CSV</button>
+        </div>
+
+        <label class="fld" for="trajSelect" style="margin-top:10px;">Active Stored Trajectory</label>
+        <select id="trajSelect" onchange="onSelectTrajectory()"></select>
+      </div>
+
+      <!-- Model selection -->
+      <div class="card">
+        <div class="card-title">2. Frozen Step 12 Model Tier</div>
+        <div id="modelRadios"></div>
+        <label class="fld" for="strideSelect">HMM Anchor Cadence (from 10 Hz)</label>
+        <select id="strideSelect">
+          <option value="10" selected>Stride 10 (1.0 Hz — Step 12 nominal)</option>
+          <option value="5">Stride 5 (2.0 Hz — dense)</option>
+          <option value="20">Stride 20 (0.5 Hz — fast preview)</option>
+        </select>
+        <button class="btn btn-primary" id="btnProcess" onclick="processTrajectory(false)">Process Trajectory</button>
+        <button class="btn btn-ghost" id="btnCompare" onclick="processTrajectory(true)">Compare All 3 Models</button>
+      </div>
+
+      <!-- Map layers -->
+      <div class="card">
+        <div class="card-title">3. Map Layers &amp; Legend</div>
+        <label class="chk-row"><input type="checkbox" id="chkRaw" checked onchange="renderMapLayers()" /> Raw GNSS Trajectory</label>
+        <label class="chk-row"><input type="checkbox" id="chkNear" checked onchange="renderMapLayers()" /> Before HMM: Nearest-Road Diffs</label>
+        <label class="chk-row"><input type="checkbox" id="chkRoads" checked onchange="renderMapLayers()" /> HMM Matched OSM Roads</label>
+        <label class="chk-row"><input type="checkbox" id="chkPts" checked onchange="renderMapLayers()" /> Classified Anchor Points</label>
+        <div class="legend-grid" style="margin-top:8px; border-top:1px solid #1f2e45; padding-top:8px;">
+          <div class="leg-item"><span class="leg-left"><span class="swatch" style="background:var(--hw)"></span>HIGHWAY</span><span id="legHw">0</span></div>
+          <div class="leg-item"><span class="leg-left"><span class="swatch" style="background:var(--sr)"></span>SERVICE_ROAD</span><span id="legSr">0</span></div>
+          <div class="leg-item"><span class="leg-left"><span class="swatch" style="background:var(--art)"></span>URBAN_ARTERIAL_OR_COLLECTOR</span><span id="legArt">0</span></div>
+          <div class="leg-item"><span class="leg-left"><span class="swatch" style="background:var(--loc)"></span>LOCAL_STREET (OSM post-proc.)</span><span id="legLoc">0</span></div>
+          <div class="leg-item"><span class="leg-left"><span class="swatch" style="background:var(--oth)"></span>OTHER_ROAD (OSM post-proc.)</span><span id="legOth">0</span></div>
+          <div class="leg-item"><span class="leg-left"><span class="swatch" style="background:var(--unc)"></span>UNCERTAIN (Abstain)</span><span id="legUnc">0</span></div>
+          <div class="leg-item"><span class="leg-left"><span class="swatch-line"></span>Raw GNSS (pre-match)</span></div>
+          <div class="leg-item"><span class="leg-left"><span class="swatch-dotline"></span>Nearest ≠ HMM highlight</span></div>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        <strong>Research Prototype Notice:</strong> Frozen Step 12 models were trained on 60 human-verified Seattle road segments (39 HW, 21 SR). Predictions are exploratory prototype outputs—not production ground truth. <code>UNCERTAIN</code> marks abstention when ensemble agreement or probability gates fail.
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- KPI strip -->
+      <section class="kpi-strip">
+        <div class="kpi">
+          <div class="klabel">Active Model</div>
+          <div class="kval" id="kpiModel">—</div>
+          <div class="ksub" id="kpiModelSub">No run yet</div>
+        </div>
+        <div class="kpi">
+          <div class="klabel">Highway / Service</div>
+          <div class="kval" id="kpiHwSr">—</div>
+          <div class="ksub" id="kpiArtUnc">Art: — | Unc: —</div>
+        </div>
+        <div class="kpi">
+          <div class="klabel">Road Switches</div>
+          <div class="kval" id="kpiSwitches">—</div>
+          <div class="ksub" id="kpiSwitchRed">Before HMM → After HMM</div>
+        </div>
+        <div class="kpi">
+          <div class="klabel">Mean Snap Dist</div>
+          <div class="kval" id="kpiSnap">—</div>
+          <div class="ksub" id="kpiSnapSub">Nearest → HMM (m)</div>
+        </div>
+        <div class="kpi">
+          <div class="klabel">GNSS Error (EHPE)</div>
+          <div class="kval" id="kpiEhpe">—</div>
+          <div class="ksub" id="kpiEhpeSub">Mean / P95 (m)</div>
+        </div>
+        <div class="kpi">
+          <div class="klabel">Mean HMM Conf</div>
+          <div class="kval" id="kpiConf">—</div>
+          <div class="ksub" id="kpiDisagree">Nearest≠HMM: —</div>
+        </div>
+      </section>
+
+      <!-- Map -->
+      <section class="map-wrap">
+        <div id="map"></div>
+        <div class="map-overlay-bar">
+          <button class="map-btn active" id="btnDarkMap" onclick="setBasemap('dark')">Dark Map</button>
+          <button class="map-btn" id="btnSatMap" onclick="setBasemap('sat')">Satellite</button>
+          <button class="map-btn" onclick="fitMapBounds()">Fit View</button>
+        </div>
+        <div class="loading-shade" id="loadingShade">
+          <div class="spinner"></div>
+          <div id="loadingText">Processing trajectory…</div>
+        </div>
+      </section>
+
+      <!-- Analytics -->
+      <section class="analytics">
+        <div class="pane">
+          <div class="pane-head">
+            <strong style="font-size:11.5px;color:#cbd5e1;">Epoch Profile</strong>
+            <div class="tab-bar">
+              <button class="tab-btn active" data-chart="prob" onclick="setChartMode('prob')">P(HIGHWAY)</button>
+              <button class="tab-btn" data-chart="error" onclick="setChartMode('error')">EHPE &amp; Snap (m)</button>
+              <button class="tab-btn" data-chart="speed" onclick="setChartMode('speed')">Speed (m/s)</button>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="profileCanvas"></canvas>
+            <div class="canvas-tip" id="canvasTip"></div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-head">
+            <div class="tab-bar">
+              <button class="tab-btn active" data-tab="compare" onclick="setDetailTab('compare')">Model Comparison</button>
+              <button class="tab-btn" data-tab="hmm" onclick="setDetailTab('hmm')">Before vs After HMM</button>
+              <button class="tab-btn" data-tab="summary" onclick="setDetailTab('summary')">DB Summary</button>
+              <button class="tab-btn" data-tab="anchors" onclick="setDetailTab('anchors')">Anchors</button>
+            </div>
+          </div>
+
+          <div class="tab-panel active" id="tab-compare">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tier / Model</th>
+                  <th>Feats</th>
+                  <th>OSM Tags</th>
+                  <th>Val LOZO F1</th>
+                  <th>Val 5-Fold F1</th>
+                  <th>Run HW / SR / Art / Loc / Unc</th>
+                </tr>
+              </thead>
+              <tbody id="compareBody"></tbody>
+            </table>
+          </div>
+
+          <div class="tab-panel" id="tab-hmm">
+            <div id="hmmStatsBox" style="color:var(--muted);font-size:11.5px;">Process a trajectory to inspect nearest-road vs. HMM map-matching statistics.</div>
+          </div>
+
+          <div class="tab-panel" id="tab-summary">
+            <div id="summaryBox" style="color:var(--muted);font-size:11.5px;">Loading database classification summary…</div>
+          </div>
+
+          <div class="tab-panel" id="tab-anchors">
+            <table>
+              <thead>
+                <tr>
+                  <th>Epoch</th>
+                  <th>OSM ID</th>
+                  <th>HW Tag</th>
+                  <th>Display</th>
+                  <th>Raw ML</th>
+                  <th>P(HW)</th>
+                  <th>Agree</th>
+                  <th>Missingness</th>
+                  <th>Snap</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody id="anchorsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CLASS_COLORS = {
+  HIGHWAY: "#38bdf8",
+  SERVICE_ROAD: "#34d399",
+  URBAN_ARTERIAL_OR_COLLECTOR: "#a78bfa",
+  LOCAL_STREET: "#2dd4bf",
+  OTHER_ROAD: "#64748b",
+  UNCERTAIN: "#fbbf24",
+};
+
+let state = {
+  modelsCatalog: null,
+  selectedTier: "primary",
+  samples: [],
+  currentData: null,
+  chartMode: "prob",
+  chartMeta: null,
+  markerByEpoch: {},
+  layers: { raw: null, near: null, roads: null, pts: null },
+};
+
+// ── Map Setup ──
+const map = L.map("map", { zoomControl: true, preferCanvas: true }).setView([47.62, -122.33], 12);
+const baseDark = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+  attribution: "&copy; OpenStreetMap &copy; CARTO",
+  maxZoom: 20,
+}).addTo(map);
+const baseSat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+  attribution: "Tiles &copy; Esri",
+  maxZoom: 19,
+});
+
+function setBasemap(mode) {
+  if (mode === "sat") {
+    if (map.hasLayer(baseDark)) map.removeLayer(baseDark);
+    if (!map.hasLayer(baseSat)) baseSat.addTo(map);
+    document.getElementById("btnSatMap").classList.add("active");
+    document.getElementById("btnDarkMap").classList.remove("active");
+  } else {
+    if (map.hasLayer(baseSat)) map.removeLayer(baseSat);
+    if (!map.hasLayer(baseDark)) baseDark.addTo(map);
+    document.getElementById("btnDarkMap").classList.add("active");
+    document.getElementById("btnSatMap").classList.remove("active");
+  }
+}
+
+function toast(msg, kind = "ok") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "toast show " + kind;
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.className = "toast"; }, 5200);
+}
+
+function setLoading(show, text = "Processing…") {
+  document.getElementById("loadingText").textContent = text;
+  document.getElementById("loadingShade").classList.toggle("show", show);
+  ["btnLoadSample", "btnUploadCsv", "btnProcess", "btnCompare"].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.disabled = show;
+  });
+}
+
+function switchInputTab(tab) {
+  document.querySelectorAll(".mini-tab").forEach(el => el.classList.toggle("active", el.dataset.src === tab));
+  document.getElementById("inputSample").style.display = tab === "sample" ? "block" : "none";
+  document.getElementById("inputUpload").style.display = tab === "upload" ? "block" : "none";
+}
+
+function setChartMode(mode) {
+  state.chartMode = mode;
+  document.querySelectorAll("[data-chart]").forEach(b => b.classList.toggle("active", b.dataset.chart === mode));
+  drawProfileChart();
+}
+
+function setDetailTab(tab) {
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+  if (tab === "summary") refreshSummary();
+}
+
+function fmt(v, d = 2) {
+  return (v === null || v === undefined || Number.isNaN(Number(v))) ? "—" : Number(v).toFixed(d);
+}
+
+async function apiFetch(url, opts = {}) {
+  const res = await fetch(url, opts);
+  let data = null;
+  try { data = await res.json(); } catch (_) {}
+  if (!res.ok) {
+    const detail = (data && data.detail) ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)) : `HTTP ${res.status}`;
+    throw new Error(detail);
+  }
+  return data;
+}
+
+// ── Boot ──
+async function init() {
+  try {
+    const [health, models, samples, trajs] = await Promise.all([
+      apiFetch("/health"),
+      apiFetch("/api/models"),
+      apiFetch("/api/samples"),
+      apiFetch("/api/trajectories"),
+    ]);
+
+    const pillM = document.getElementById("pillModels");
+    pillM.className = "pill " + (health.models_loaded === 3 ? "ok" : "err");
+    pillM.lastElementChild.textContent = `${health.models_loaded}/3 Frozen Models SHA-256 OK`;
+
+    const pillD = document.getElementById("pillDb");
+    const pgOk = Boolean(health.db && health.db.postgresql_connected);
+    pillD.className = "pill " + (pgOk ? "ok" : "warn");
+    pillD.title = (health.db && health.db.connection_note) || "";
+    pillD.lastElementChild.textContent = pgOk ? "PostgreSQL 18 Connected" : `DB: ${health.db.storage_backend}`;
+
+    document.getElementById("osmCountText").textContent = `OSM: ${Number(health.osm_road_count).toLocaleString()} ways`;
+
+    state.modelsCatalog = models;
+    state.selectedTier = models.default_tier || "primary";
+    renderModelRadios();
+
+    state.samples = samples.samples || [];
+    const sSel = document.getElementById("sampleSelect");
+    sSel.innerHTML = state.samples.map(s =>
+      `<option value="${s.trajectory_id}">${s.trajectory_id} (${s.total_epochs_10hz.toLocaleString()} ep, ${s.duration_sec}s, mean EHPE ${s.mean_ehpe_m}m)</option>`
+    ).join("");
+
+    populateTrajSelect(trajs.trajectories || []);
+    renderComparisonTable();
+    refreshSummary();
+
+    if (trajs.trajectories && trajs.trajectories.length > 0) {
+      await fetchResults(trajs.trajectories[0].trajectory_id, state.selectedTier);
+    }
+  } catch (err) {
+    toast("Initialization error: " + err.message, "error");
+  }
+}
+
+function renderModelRadios() {
+  const host = document.getElementById("modelRadios");
+  const models = (state.modelsCatalog && state.modelsCatalog.models) || [];
+  host.innerHTML = models.map(m => {
+    const sel = m.tier === state.selectedTier;
+    const defBadge = m.is_default ? `<span class="badge-def">Default</span>` : "";
+    const tagTxt = m.uses_osm_hw_tags ? "OSM tags + topo" : (m.tier === "primary" ? "Tag-free topo" : "GNSS-only");
+    return `
+      <label class="model-option ${sel ? "selected" : ""}" onclick="selectTier('${m.tier}')">
+        <input type="radio" name="modelTier" value="${m.tier}" ${sel ? "checked" : ""} />
+        <div>
+          <div class="mname">${m.name}${defBadge}</div>
+          <div class="mmeta">${m.n_features} features &bull; ${tagTxt} &bull; LOZO F1 ${fmt(m.validation_summary.lozo_macro_f1, 3)}</div>
+        </div>
+      </label>
+    `;
+  }).join("");
+}
+
+function selectTier(tier) {
+  state.selectedTier = tier;
+  renderModelRadios();
+  const tid = document.getElementById("trajSelect").value;
+  if (tid && state.currentData && state.currentData.runs_by_tier && state.currentData.runs_by_tier[tier]) {
+    fetchResults(tid, tier);
+  }
+}
+
+function populateTrajSelect(trajs, selectId = null) {
+  const sel = document.getElementById("trajSelect");
+  if (!trajs.length) {
+    sel.innerHTML = `<option value="">(None loaded yet)</option>`;
+    return;
+  }
+  const chosen = selectId || sel.value || trajs[0].trajectory_id;
+  sel.innerHTML = trajs.map(t =>
+    `<option value="${t.trajectory_id}" ${t.trajectory_id === chosen ? "selected" : ""}>${t.trajectory_id} (${t.point_count} ep${t.is_processed ? " ✓" : ""})</option>`
+  ).join("");
+}
+
+async function refreshTrajList(selectId = null) {
+  const data = await apiFetch("/api/trajectories");
+  populateTrajSelect(data.trajectories || [], selectId);
+}
+
+async function onSelectTrajectory() {
+  const tid = document.getElementById("trajSelect").value;
+  if (!tid) return;
+  await fetchResults(tid, state.selectedTier);
+}
+
+async function loadSample() {
+  const tid = document.getElementById("sampleSelect").value;
+  const start = parseInt(document.getElementById("startEpoch").value || "0", 10);
+  const maxEp = parseInt(document.getElementById("maxEpochs").value || "2500", 10);
+  if (!tid) return;
+  setLoading(true, `Loading ${tid} slice (${maxEp} epochs)…`);
+  try {
+    const res = await apiFetch(`/api/samples/load/${encodeURIComponent(tid)}?start_epoch=${start}&max_epochs=${maxEp}`, { method: "POST" });
+    await refreshTrajList(res.trajectory_id);
+    await fetchResults(res.trajectory_id, null);
+    toast(`Loaded ${res.trajectory_id} (${res.point_count} epochs). Click Process Trajectory.`, "ok");
+  } catch (err) {
+    toast("Sample load failed: " + err.message, "error");
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function uploadCsv() {
+  const fileEl = document.getElementById("csvFile");
+  if (!fileEl.files || !fileEl.files[0]) {
+    toast("Select a CSV file first.", "error");
+    return;
+  }
+  const fd = new FormData();
+  fd.append("file", fileEl.files[0]);
+  const ctid = document.getElementById("customTid").value.trim();
+  if (ctid) fd.append("trajectory_id", ctid);
+  setLoading(true, "Uploading and validating GNSS CSV…");
+  try {
+    const res = await apiFetch("/api/upload-gnss", { method: "POST", body: fd });
+    await refreshTrajList(res.trajectory_id);
+    await fetchResults(res.trajectory_id, null);
+    const msg = res.warning ? `Uploaded ${res.trajectory_id}. Warning: ${res.warning}` : `Uploaded ${res.trajectory_id} (${res.point_count} epochs).`;
+    toast(msg, res.warning ? "error" : "ok");
+  } catch (err) {
+    toast("Upload failed: " + err.message, "error");
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function processTrajectory(compareAll) {
+  const tid = document.getElementById("trajSelect").value;
+  if (!tid) {
+    toast("Load a Seattle sample or upload a GNSS CSV first.", "error");
+    return;
+  }
+  const stride = parseInt(document.getElementById("strideSelect").value || "10", 10);
+  setLoading(true, compareAll ? `Running HMM + all 3 frozen models on ${tid}…` : `Running HMM + ${state.selectedTier} model on ${tid}…`);
+  try {
+    const data = await apiFetch("/api/process-trajectory", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        trajectory_id: tid,
+        model_tier: state.selectedTier,
+        compare_all_models: compareAll,
+        stride,
+      }),
+    });
+    state.currentData = data;
+    await refreshTrajList(tid);
+    renderAll();
+    refreshSummary();
+    toast(compareAll ? `Processed & compared all 3 models on ${tid} (HMM runs: ${data.hmm_runs_executed || 1}).` : `Processed ${tid} with ${data.latest_run.model_name}.`, "ok");
+  } catch (err) {
+    toast("Processing failed: " + err.message, "error");
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function fetchResults(tid, modelTier) {
+  try {
+    const qs = modelTier ? `?model_tier=${encodeURIComponent(modelTier)}` : "";
+    let data = await apiFetch(`/api/results/${encodeURIComponent(tid)}${qs}`);
+    if (!data.latest_run && modelTier) {
+      data = await apiFetch(`/api/results/${encodeURIComponent(tid)}`);
+    }
+    state.currentData = data;
+    renderAll();
+  } catch (err) {
+    toast("Failed to fetch results: " + err.message, "error");
+  }
+}
+
+async function refreshSummary() {
+  try {
+    const s = await apiFetch("/api/classification-summary");
+    const cc = s.primary_class_counts || {};
+    const tot = Math.max(1, s.primary_anchors_classified || 0);
+    const bar = (label, key, color) => {
+      const val = cc[key] || 0;
+      const pct = s.primary_anchors_classified ? ((100 * val) / tot).toFixed(1) : "0.0";
+      return `<div class="bar-row">
+        <span>${label}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+        <span style="text-align:right;font-variant-numeric:tabular-nums">${val} (${pct}%)</span>
+      </div>`;
+    };
+    document.getElementById("summaryBox").innerHTML = `
+      <div style="margin-bottom:8px;color:#e2e8f0">
+        <strong>Trajectories:</strong> ${s.total_trajectories} &nbsp;|&nbsp;
+        <strong>Unique Runs:</strong> ${s.total_unique_runs} &nbsp;|&nbsp;
+        <strong>Primary Anchors:</strong> ${s.primary_anchors_classified} &nbsp;|&nbsp;
+        <strong>Switch Reduction:</strong> ${fmt(s.switch_reduction_pct, 1)}% (${s.road_switches_nearest_total} → ${s.road_switches_hmm_total})
+      </div>
+      ${bar("HIGHWAY", "HIGHWAY", "var(--hw)")}
+      ${bar("SERVICE_ROAD", "SERVICE_ROAD", "var(--sr)")}
+      ${bar("URBAN_ARTERIAL", "URBAN_ARTERIAL_OR_COLLECTOR", "var(--art)")}
+      ${bar("LOCAL_STREET", "LOCAL_STREET", "var(--loc)")}
+      ${bar("OTHER_ROAD", "OTHER_ROAD", "var(--oth)")}
+      ${bar("UNCERTAIN", "UNCERTAIN", "var(--unc)")}
+      <div style="font-size:10px;color:#64748b;margin-top:6px;">${s.note}</div>
+    `;
+  } catch (err) {
+    document.getElementById("summaryBox").textContent = "Summary unavailable: " + err.message;
+  }
+}
+
+function renderAll() {
+  renderKpis();
+  renderMapLayers();
+  fitMapBounds();
+  drawProfileChart();
+  renderComparisonTable();
+  renderHmmStats();
+  renderAnchorsTable();
+}
+
+function renderKpis() {
+  const d = state.currentData;
+  const r = d && d.latest_run;
+  const es = (d && d.error_stats) || {};
+  if (!r) {
+    document.getElementById("kpiModel").textContent = "Loaded";
+    document.getElementById("kpiModelSub").textContent = d ? `${d.point_count} raw epochs` : "No run yet";
+    ["kpiHwSr","kpiSwitches","kpiSnap","kpiConf"].forEach(id => document.getElementById(id).textContent = "—");
+    document.getElementById("kpiEhpe").textContent = es.mean_ehpe_m != null ? `${fmt(es.mean_ehpe_m, 2)} m` : "—";
+    document.getElementById("kpiEhpeSub").textContent = es.p95_ehpe_m != null ? `P95: ${fmt(es.p95_ehpe_m, 2)} m` : "Mean / P95 (m)";
+    ["legHw","legSr","legArt","legLoc","legOth","legUnc"].forEach(id => document.getElementById(id).textContent = "0");
+    return;
+  }
+  const cc = r.class_counts || {};
+  document.getElementById("kpiModel").textContent = r.model_name.replace(" (Set ", " (").replace(")", ")");
+  document.getElementById("kpiModelSub").textContent = `${r.n_anchors} anchors • ${r.summary.n_features} feats`;
+  document.getElementById("kpiHwSr").textContent = `${cc.HIGHWAY || 0} / ${cc.SERVICE_ROAD || 0}`;
+  document.getElementById("kpiArtUnc").textContent = `Art:${cc.URBAN_ARTERIAL_OR_COLLECTOR || 0} Loc:${cc.LOCAL_STREET || 0} Unc:${cc.UNCERTAIN || 0}`;
+  document.getElementById("kpiSwitches").textContent = `${r.road_switches_nearest} → ${r.road_switches_hmm}`;
+  document.getElementById("kpiSwitchRed").textContent = `${fmt(r.switch_reduction_pct, 1)}% switch change`;
+  document.getElementById("kpiSnap").textContent = `${fmt(r.mean_hmm_snap_m, 2)} m`;
+  document.getElementById("kpiSnapSub").textContent = `Nearest ${fmt(r.mean_nearest_snap_m, 2)} → HMM ${fmt(r.mean_hmm_snap_m, 2)}`;
+  document.getElementById("kpiEhpe").textContent = `${fmt(r.mean_ehpe_m, 2)} m`;
+  document.getElementById("kpiEhpeSub").textContent = es.p95_ehpe_m != null ? `P95: ${fmt(es.p95_ehpe_m, 2)} m` : "Mean / P95 (m)";
+  document.getElementById("kpiConf").textContent = fmt(r.mean_hmm_conf, 3);
+  document.getElementById("kpiDisagree").textContent = `Nearest≠HMM: ${r.summary.disagree_nearest_vs_hmm}`;
+
+  document.getElementById("legHw").textContent = cc.HIGHWAY || 0;
+  document.getElementById("legSr").textContent = cc.SERVICE_ROAD || 0;
+  document.getElementById("legArt").textContent = cc.URBAN_ARTERIAL_OR_COLLECTOR || 0;
+  document.getElementById("legLoc").textContent = cc.LOCAL_STREET || 0;
+  document.getElementById("legOth").textContent = cc.OTHER_ROAD || 0;
+  document.getElementById("legUnc").textContent = cc.UNCERTAIN || 0;
+}
+
+function clearMapLayers() {
+  Object.keys(state.layers).forEach(k => {
+    if (state.layers[k]) { map.removeLayer(state.layers[k]); state.layers[k] = null; }
+  });
+  state.markerByEpoch = {};
+}
+
+function renderMapLayers() {
+  clearMapLayers();
+  const d = state.currentData;
+  if (!d) return;
+
+  if (document.getElementById("chkRaw").checked && d.raw_points_map && d.raw_points_map.length) {
+    const coords = d.raw_points_map.map(p => [p.lat_deg, p.lon_deg]);
+    state.layers.raw = L.polyline(coords, { color: "#f43f5e", weight: 2, dashArray: "5,6", opacity: 0.85 }).addTo(map);
+  }
+
+  if (document.getElementById("chkRoads").checked && d.matched_roads_geojson && d.matched_roads_geojson.features && d.matched_roads_geojson.features.length) {
+    state.layers.roads = L.geoJSON(d.matched_roads_geojson, {
+      style: feat => ({
+        color: CLASS_COLORS[feat.properties.predicted_class] || CLASS_COLORS.UNCERTAIN,
+        weight: 5,
+        opacity: 0.78,
+      }),
+      onEachFeature: (feat, layer) => {
+        const pr = feat.properties;
+        layer.bindPopup(`<table class="pop-tbl">
+          <tr><td>OSM Way</td><td>${pr.osm_id}</td></tr>
+          <tr><td>Name</td><td>${pr.name || "(unnamed)"}</td></tr>
+          <tr><td>OSM Tag</td><td>${pr.highway || "—"}</td></tr>
+          <tr><td>Road Class</td><td><span class="tag tag-${pr.predicted_class}">${pr.predicted_class}</span></td></tr>
+        </table>`);
+      },
+    }).addTo(map);
+  }
+
+  const pts = d.points || [];
+  if (document.getElementById("chkNear").checked && pts.length) {
+    const grp = L.layerGroup();
+    pts.forEach(p => {
+      if (p.nearest_osm_id && p.matched_osm_id && p.nearest_osm_id !== p.matched_osm_id) {
+        L.circleMarker([p.lat_deg, p.lon_deg], {
+          radius: 9, color: "#94a3b8", weight: 2, dashArray: "2,2", fillOpacity: 0,
+        }).bindTooltip(`HMM override: nearest ${p.nearest_osm_id} (${p.nearest_highway}) → HMM ${p.matched_osm_id} (${p.matched_highway})`).addTo(grp);
+      }
+    });
+    grp.addTo(map);
+    state.layers.near = grp;
+  }
+
+  if (document.getElementById("chkPts").checked && pts.length) {
+    const grp = L.layerGroup();
+    pts.forEach(p => {
+      const col = CLASS_COLORS[p.predicted_class] || CLASS_COLORS.UNCERTAIN;
+      const changed = p.nearest_osm_id !== p.matched_osm_id;
+      const m = L.circleMarker([p.lat_deg, p.lon_deg], {
+        radius: 4.8,
+        color: changed ? "#ffffff" : "#0b1222",
+        weight: changed ? 1.8 : 1,
+        fillColor: col,
+        fillOpacity: 0.92,
+      }).bindPopup(`<table class="pop-tbl">
+        <tr><td>Epoch / TOW</td><td>${p.epoch_idx} / ${fmt(p.gps_tow_sec, 1)} s</td></tr>
+        <tr><td>Display Class</td><td><span class="tag tag-${p.predicted_class}">${p.predicted_class}</span></td></tr>
+        <tr><td>Raw ML Class</td><td><span class="tag tag-${p.raw_ml_class || p.predicted_class}">${p.raw_ml_class || p.predicted_class}</span></td></tr>
+        <tr><td>P(HW) / P(SR)</td><td>${fmt(p.prob_highway, 3)} / ${fmt(p.prob_service_road, 3)}</td></tr>
+        <tr><td>Agree / Conf</td><td>${p.model_agreement_count} models &bull; ${p.confidence_level}</td></tr>
+        <tr><td>HMM OSM ID</td><td>${p.matched_osm_id} (${p.matched_highway})</td></tr>
+        <tr><td>Road Name</td><td>${p.matched_name || "(unnamed)"}</td></tr>
+        <tr><td>Nearest OSM</td><td>${p.nearest_osm_id} (${p.nearest_highway})${changed ? " <b>[Changed]</b>" : ""}</td></tr>
+        <tr><td>Snap (Near→HMM)</td><td>${fmt(p.nearest_snap_dist_m, 2)} → ${fmt(p.snap_distance_m, 2)} m</td></tr>
+        <tr><td>HMM Conf / Amb</td><td>${fmt(p.hmm_confidence, 3)} / ${fmt(p.ambiguity_margin_m, 2)} m</td></tr>
+        <tr><td>EHPE / EVPE</td><td>${fmt(p.ehpe_m, 2)} / ${fmt(p.evpe_m, 2)} m</td></tr>
+        <tr><td>Speed / Heading</td><td>${fmt(p.sog_mps, 2)} m/s / ${fmt(p.cog_deg, 1)}°</td></tr>
+        <tr><td>Missingness</td><td>${p.missingness_status || "—"} (tot:${p.missing_feature_count}, exp:${p.expected_gated_missing_count || 0}, unexp:${p.unexpected_missing_count || 0})</td></tr>
+        <tr><td>Decision Note</td><td>${p.abstention_reason}</td></tr>
+      </table>`);
+      m.addTo(grp);
+      state.markerByEpoch[p.epoch_idx] = m;
+    });
+    grp.addTo(map);
+    state.layers.pts = grp;
+  }
+}
+
+function fitMapBounds() {
+  const d = state.currentData;
+  if (d && d.bbox) {
+    map.fitBounds([[d.bbox.min_lat, d.bbox.min_lon], [d.bbox.max_lat, d.bbox.max_lon]], { padding: [26, 26] });
+  }
+}
+
+function renderComparisonTable() {
+  const models = (state.modelsCatalog && state.modelsCatalog.models) || [];
+  const runsByTier = (state.currentData && state.currentData.runs_by_tier) || {};
+  document.getElementById("compareBody").innerHTML = models.map(m => {
+    const r = runsByTier[m.tier];
+    const cc = r && r.class_counts;
+    const runTxt = cc ? `${cc.HIGHWAY || 0} / ${cc.SERVICE_ROAD || 0} / ${cc.URBAN_ARTERIAL_OR_COLLECTOR || 0} / ${cc.LOCAL_STREET || 0} / ${cc.UNCERTAIN || 0}` : "<em>not run</em>";
+    const defMark = m.is_default ? ` <span class="badge-def">Def</span>` : "";
+    return `<tr>
+      <td><strong>${m.name}</strong>${defMark}</td>
+      <td>${m.n_features}</td>
+      <td>${m.uses_osm_hw_tags ? "Yes" : "No"}</td>
+      <td>${fmt(m.validation_summary.lozo_macro_f1, 3)}</td>
+      <td>${fmt(m.validation_summary.primary_5fold_macro_f1, 3)}</td>
+      <td>${runTxt}</td>
+    </tr>`;
+  }).join("");
+}
+
+function renderHmmStats() {
+  const r = state.currentData && state.currentData.latest_run;
+  if (!r) {
+    document.getElementById("hmmStatsBox").textContent = "Process a trajectory to inspect nearest-road vs. HMM map-matching statistics.";
+    return;
+  }
+  const cc = r.class_counts || {};
+  const tot = Math.max(1, r.n_anchors);
+  const bar = (lbl, key, col) => {
+    const v = cc[key] || 0;
+    const pct = ((100 * v) / tot).toFixed(1);
+    return `<div class="bar-row"><span>${lbl}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div><span style="text-align:right">${v} (${pct}%)</span></div>`;
+  };
+  document.getElementById("hmmStatsBox").innerHTML = `
+    <div style="margin-bottom:8px;color:#e2e8f0;font-size:11.5px;">
+      <strong>Switches:</strong> Nearest ${r.road_switches_nearest} → HMM ${r.road_switches_hmm} (${fmt(r.switch_reduction_pct, 1)}%) &nbsp;|&nbsp;
+      <strong>Unique Roads:</strong> ${r.summary.unique_nearest_roads} → ${r.summary.unique_hmm_roads} &nbsp;|&nbsp;
+      <strong>Overrides:</strong> ${r.summary.disagree_nearest_vs_hmm} / ${r.n_anchors} anchors
+    </div>
+    ${bar("HIGHWAY", "HIGHWAY", "var(--hw)")}
+    ${bar("SERVICE_ROAD", "SERVICE_ROAD", "var(--sr)")}
+    ${bar("URBAN_ARTERIAL", "URBAN_ARTERIAL_OR_COLLECTOR", "var(--art)")}
+    ${bar("UNCERTAIN", "UNCERTAIN", "var(--unc)")}
+  `;
+}
+
+function renderAnchorsTable() {
+  const pts = (state.currentData && state.currentData.points) || [];
+  document.getElementById("anchorsBody").innerHTML = pts.slice(0, 400).map(p => {
+    const rawCls = p.raw_ml_class || p.predicted_class;
+    return `<tr class="clickable" onclick="focusAnchor(${p.epoch_idx})">
+      <td>${p.epoch_idx}</td>
+      <td>${p.matched_osm_id}</td>
+      <td>${p.matched_highway}</td>
+      <td><span class="tag tag-${p.predicted_class}">${p.predicted_class}</span></td>
+      <td><span class="tag tag-${rawCls}">${rawCls}</span></td>
+      <td>${fmt(p.prob_highway, 3)}</td>
+      <td>${p.model_agreement_count}</td>
+      <td style="color:var(--muted)">${p.missingness_status || "—"}</td>
+      <td>${fmt(p.snap_distance_m, 2)}</td>
+      <td style="color:var(--muted)">${p.abstention_reason}</td>
+    </tr>`;
+  }).join("");
+}
+
+function focusAnchor(epochIdx) {
+  const m = state.markerByEpoch[epochIdx];
+  if (m) {
+    map.setView(m.getLatLng(), Math.max(map.getZoom(), 16));
+    m.openPopup();
+  }
+}
+
+// ── Pure HTML5 Canvas Profile Chart ──
+function drawProfileChart() {
+  const canvas = document.getElementById("profileCanvas");
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(200, Math.floor(rect.width * dpr));
+  canvas.height = Math.max(120, Math.floor(rect.height * dpr));
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pts = (state.currentData && state.currentData.points) || [];
+  if (!pts.length) {
+    ctx.fillStyle = "#64748b";
+    ctx.font = "12px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Load and process a trajectory to plot P(HIGHWAY), GNSS error, and speed profiles.", W / 2, H / 2);
+    state.chartMeta = null;
+    return;
+  }
+
+  const pad = { l: 42, r: 14, t: 16, b: 22 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+
+  const activeTier = (state.currentData && state.currentData.latest_run && state.currentData.latest_run.model_tier) || state.selectedTier;
+  const activeMeta = state.modelsCatalog && state.modelsCatalog.models
+    ? state.modelsCatalog.models.find(m => m.tier === activeTier)
+    : null;
+  const pol = activeMeta && activeMeta.conservative_policy;
+  const probGates = pol ? [Number(pol.prob_service_max), Number(pol.prob_highway_min)] : [];
+
+  const seriesCfg = state.chartMode === "prob"
+    ? { yMin: 0, yMax: 1, lines: [{ key: "prob_highway", color: "#38bdf8", label: "P(HIGHWAY)" }], gates: probGates }
+    : state.chartMode === "error"
+      ? {
+          yMin: 0,
+          yMax: Math.max(5, ...pts.map(p => Math.max(p.ehpe_m || 0, p.snap_distance_m || 0, p.nearest_snap_dist_m || 0))),
+          lines: [
+            { key: "ehpe_m", color: "#fbbf24", label: "EHPE (m)" },
+            { key: "snap_distance_m", color: "#34d399", label: "HMM Snap (m)" },
+            { key: "nearest_snap_dist_m", color: "#94a3b8", label: "Nearest Snap (m)" },
+          ],
+          gates: [],
+        }
+      : {
+          yMin: 0,
+          yMax: Math.max(10, ...pts.map(p => p.sog_mps || 0)),
+          lines: [{ key: "sog_mps", color: "#a78bfa", label: "Speed (m/s)" }],
+          gates: [],
+        };
+
+  const xOf = i => pad.l + (pts.length > 1 ? (i / (pts.length - 1)) * plotW : plotW / 2);
+  const yOf = v => pad.t + plotH - ((v - seriesCfg.yMin) / (seriesCfg.yMax - seriesCfg.yMin || 1)) * plotH;
+
+  // Grid
+  ctx.strokeStyle = "#1c2a42";
+  ctx.lineWidth = 1;
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "10px Inter, sans-serif";
+  ctx.textAlign = "right";
+  for (let g = 0; g <= 4; g++) {
+    const gv = seriesCfg.yMin + (g / 4) * (seriesCfg.yMax - seriesCfg.yMin);
+    const y = yOf(gv);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(gv.toFixed(state.chartMode === "prob" ? 2 : 1), pad.l - 6, y + 3);
+  }
+
+  // Abstention threshold guides on prob chart
+  if (seriesCfg.gates.length) {
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+    seriesCfg.gates.forEach(gv => {
+      const y = yOf(gv);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  // Lines
+  seriesCfg.lines.forEach(ln => {
+    ctx.strokeStyle = ln.color;
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    let started = false;
+    pts.forEach((p, i) => {
+      const v = p[ln.key];
+      if (v === null || v === undefined || Number.isNaN(Number(v))) { started = false; return; }
+      const x = xOf(i), y = yOf(Number(v));
+      if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, y); }
+    });
+    ctx.stroke();
+  });
+
+  // Class dots on prob chart
+  if (state.chartMode === "prob") {
+    pts.forEach((p, i) => {
+      if (p.prob_highway == null) return;
+      ctx.fillStyle = CLASS_COLORS[p.predicted_class] || CLASS_COLORS.UNCERTAIN;
+      ctx.beginPath();
+      ctx.arc(xOf(i), yOf(Number(p.prob_highway)), 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  // Legend
+  let lx = pad.l;
+  ctx.textAlign = "left";
+  seriesCfg.lines.forEach(ln => {
+    ctx.fillStyle = ln.color;
+    ctx.fillRect(lx, 5, 10, 4);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText(ln.label, lx + 14, 10);
+    lx += 110;
+  });
+
+  // X labels
+  ctx.fillStyle = "#64748b";
+  ctx.textAlign = "left";
+  ctx.fillText(`ep ${pts[0].epoch_idx}`, pad.l, H - 6);
+  ctx.textAlign = "right";
+  ctx.fillText(`ep ${pts[pts.length - 1].epoch_idx}`, W - pad.r, H - 6);
+
+  state.chartMeta = { pad, plotW, pts };
+}
+
+document.getElementById("profileCanvas").addEventListener("mousemove", e => {
+  const cm = state.chartMeta;
+  const tip = document.getElementById("canvasTip");
+  if (!cm || !cm.pts.length) { tip.style.display = "none"; return; }
+  const rect = e.target.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const frac = Math.max(0, Math.min(1, (mx - cm.pad.l) / cm.plotW));
+  const idx = Math.round(frac * (cm.pts.length - 1));
+  const p = cm.pts[idx];
+  tip.style.display = "block";
+  tip.style.left = Math.min(rect.width - 170, Math.max(8, mx + 10)) + "px";
+  tip.style.top = "10px";
+  tip.innerHTML = `<b>ep ${p.epoch_idx}</b> | ${p.predicted_class}<br/>P(HW): ${fmt(p.prob_highway,3)} | EHPE: ${fmt(p.ehpe_m,2)}m<br/>Snap: ${fmt(p.snap_distance_m,2)}m | Spd: ${fmt(p.sog_mps,1)}m/s`;
+});
+document.getElementById("profileCanvas").addEventListener("mouseleave", () => {
+  document.getElementById("canvasTip").style.display = "none";
+});
+window.addEventListener("resize", drawProfileChart);
+
+init();
+</script>
+</body>
+</html>

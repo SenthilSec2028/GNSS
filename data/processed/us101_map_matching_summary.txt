@@ -1,0 +1,53 @@
+==============================================================================
+NGSIM US-101 INITIAL MAP-MATCHING SUMMARY REPORT
+==============================================================================
+Generated (UTC)         : 2026-11-28 18:54:49 UTC
+Output File             : data/processed/us101_map_matched.csv
+Source Trajectory CRS   : EPSG:2229 (NAD83 / California Zone 5, ftUS)
+Common Analysis CRS     : EPSG:32611 (WGS 84 / UTM zone 11N, meters)
+Candidate Search Radius : 50.0 m
+Max Match Distance      : 25.0 m
+
+1. SPATIAL ALIGNMENT VERIFICATION
+------------------------------------------------------------------------------
+  Trajectories UTM Bounds : (374095.49, 3778016.21, 374611.07, 3778479.52)
+  OSM Roads UTM Bounds    : (373261.3, 3776967.96, 376118.75, 3779673.32)
+  US-101.shp UTM Bounds   : (373289.15, 3776992.12, 376011.46, 3779631.44)
+  Spatial Overlap (W x H) : 515.58 m x 463.31 m
+
+2. MATCHING RESULTS
+------------------------------------------------------------------------------
+  Total Observations      : 3,145,725
+  Successfully Matched    : 3,145,725 (100.00%)
+  Unmatched (Poor Match)  : 0 (0.00%)
+
+  Confidence Breakdown:
+    high        : 2,117,347
+    medium      : 1,028,378
+    low         : 0
+    unmatched   : 0
+
+3. MATCHING DISTANCE STATISTICS (for matched observations, meters)
+------------------------------------------------------------------------------
+  Min    : 0.000 m
+  P05    : 0.200 m
+  Median : 3.637 m
+  Mean   : 3.905 m
+  P95    : 7.744 m
+  P99    : 8.187 m
+  Max    : 11.621 m
+
+4. MATCHED ROAD CATEGORY DISTRIBUTION (OSM highway tag)
+------------------------------------------------------------------------------
+  motorway          :  2,695,130 (85.68%)
+  motorway_link     :    403,941 (12.84%)
+  primary           :     46,654 (1.48%)
+
+5. METHODOLOGICAL NOTES
+------------------------------------------------------------------------------
+  - Nearest-road geometric matching is an initial baseline and is NOT
+    guaranteed ground truth (e.g. parallel ramps/lanes or overpasses).
+  - Observations beyond max_distance_m or without candidates are flagged
+    as 'unmatched' rather than forced onto a distant road.
+  - Highway vs service-road labels are NOT assigned from speed alone.
+==============================================================================

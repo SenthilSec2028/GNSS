@@ -1,0 +1,61 @@
+trajectory_id,model_tier,model_name,predicted_class,count,pct_of_anchors
+trajectory_01,baseline,Set A (GNSS-Only),HIGHWAY,1129,16.048
+trajectory_01,baseline,Set A (GNSS-Only),SERVICE_ROAD,326,4.634
+trajectory_01,baseline,Set A (GNSS-Only),URBAN_ARTERIAL_OR_COLLECTOR,4120,58.564
+trajectory_01,baseline,Set A (GNSS-Only),UNCERTAIN,1460,20.753
+trajectory_01,primary,Set F (Tag-Free Multi),HIGHWAY,1183,16.816
+trajectory_01,primary,Set F (Tag-Free Multi),SERVICE_ROAD,335,4.762
+trajectory_01,primary,Set F (Tag-Free Multi),URBAN_ARTERIAL_OR_COLLECTOR,4230,60.128
+trajectory_01,primary,Set F (Tag-Free Multi),UNCERTAIN,1287,18.294
+trajectory_01,secondary,Set G (OSM-Assisted),HIGHWAY,802,11.4
+trajectory_01,secondary,Set G (OSM-Assisted),SERVICE_ROAD,382,5.43
+trajectory_01,secondary,Set G (OSM-Assisted),URBAN_ARTERIAL_OR_COLLECTOR,5793,82.345
+trajectory_01,secondary,Set G (OSM-Assisted),UNCERTAIN,58,0.824
+trajectory_02,baseline,Set A (GNSS-Only),HIGHWAY,994,11.616
+trajectory_02,baseline,Set A (GNSS-Only),SERVICE_ROAD,906,10.588
+trajectory_02,baseline,Set A (GNSS-Only),URBAN_ARTERIAL_OR_COLLECTOR,4802,56.118
+trajectory_02,baseline,Set A (GNSS-Only),UNCERTAIN,1855,21.678
+trajectory_02,primary,Set F (Tag-Free Multi),HIGHWAY,1097,12.82
+trajectory_02,primary,Set F (Tag-Free Multi),SERVICE_ROAD,945,11.044
+trajectory_02,primary,Set F (Tag-Free Multi),URBAN_ARTERIAL_OR_COLLECTOR,4915,57.438
+trajectory_02,primary,Set F (Tag-Free Multi),UNCERTAIN,1600,18.698
+trajectory_02,secondary,Set G (OSM-Assisted),HIGHWAY,785,9.174
+trajectory_02,secondary,Set G (OSM-Assisted),SERVICE_ROAD,1460,17.062
+trajectory_02,secondary,Set G (OSM-Assisted),URBAN_ARTERIAL_OR_COLLECTOR,6289,73.495
+trajectory_02,secondary,Set G (OSM-Assisted),UNCERTAIN,23,0.269
+trajectory_03,baseline,Set A (GNSS-Only),HIGHWAY,1030,14.627
+trajectory_03,baseline,Set A (GNSS-Only),SERVICE_ROAD,325,4.615
+trajectory_03,baseline,Set A (GNSS-Only),URBAN_ARTERIAL_OR_COLLECTOR,4012,56.972
+trajectory_03,baseline,Set A (GNSS-Only),UNCERTAIN,1675,23.786
+trajectory_03,primary,Set F (Tag-Free Multi),HIGHWAY,1118,15.876
+trajectory_03,primary,Set F (Tag-Free Multi),SERVICE_ROAD,336,4.771
+trajectory_03,primary,Set F (Tag-Free Multi),URBAN_ARTERIAL_OR_COLLECTOR,4133,58.691
+trajectory_03,primary,Set F (Tag-Free Multi),UNCERTAIN,1455,20.662
+trajectory_03,secondary,Set G (OSM-Assisted),HIGHWAY,811,11.517
+trajectory_03,secondary,Set G (OSM-Assisted),SERVICE_ROAD,560,7.952
+trajectory_03,secondary,Set G (OSM-Assisted),URBAN_ARTERIAL_OR_COLLECTOR,5617,79.764
+trajectory_03,secondary,Set G (OSM-Assisted),UNCERTAIN,54,0.767
+trajectory_04,baseline,Set A (GNSS-Only),HIGHWAY,1056,13.215
+trajectory_04,baseline,Set A (GNSS-Only),SERVICE_ROAD,348,4.355
+trajectory_04,baseline,Set A (GNSS-Only),URBAN_ARTERIAL_OR_COLLECTOR,4447,55.65
+trajectory_04,baseline,Set A (GNSS-Only),UNCERTAIN,2140,26.78
+trajectory_04,primary,Set F (Tag-Free Multi),HIGHWAY,1135,14.203
+trajectory_04,primary,Set F (Tag-Free Multi),SERVICE_ROAD,361,4.518
+trajectory_04,primary,Set F (Tag-Free Multi),URBAN_ARTERIAL_OR_COLLECTOR,4644,58.115
+trajectory_04,primary,Set F (Tag-Free Multi),UNCERTAIN,1851,23.164
+trajectory_04,secondary,Set G (OSM-Assisted),HIGHWAY,793,9.924
+trajectory_04,secondary,Set G (OSM-Assisted),SERVICE_ROAD,501,6.27
+trajectory_04,secondary,Set G (OSM-Assisted),URBAN_ARTERIAL_OR_COLLECTOR,6640,83.093
+trajectory_04,secondary,Set G (OSM-Assisted),UNCERTAIN,57,0.713
+ALL_4_COMBINED,baseline,Set A (GNSS-Only),HIGHWAY,4209,13.744
+ALL_4_COMBINED,baseline,Set A (GNSS-Only),SERVICE_ROAD,1905,6.22
+ALL_4_COMBINED,baseline,Set A (GNSS-Only),URBAN_ARTERIAL_OR_COLLECTOR,17381,56.754
+ALL_4_COMBINED,baseline,Set A (GNSS-Only),UNCERTAIN,7130,23.282
+ALL_4_COMBINED,primary,Set F (Tag-Free Multi),HIGHWAY,4533,14.802
+ALL_4_COMBINED,primary,Set F (Tag-Free Multi),SERVICE_ROAD,1977,6.456
+ALL_4_COMBINED,primary,Set F (Tag-Free Multi),URBAN_ARTERIAL_OR_COLLECTOR,17922,58.521
+ALL_4_COMBINED,primary,Set F (Tag-Free Multi),UNCERTAIN,6193,20.222
+ALL_4_COMBINED,secondary,Set G (OSM-Assisted),HIGHWAY,3191,10.42
+ALL_4_COMBINED,secondary,Set G (OSM-Assisted),SERVICE_ROAD,2903,9.479
+ALL_4_COMBINED,secondary,Set G (OSM-Assisted),URBAN_ARTERIAL_OR_COLLECTOR,24339,79.474
+ALL_4_COMBINED,secondary,Set G (OSM-Assisted),UNCERTAIN,192,0.627

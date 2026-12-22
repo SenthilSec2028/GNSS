@@ -1,0 +1,44 @@
+-- Run once from the local PostgreSQL 18 administrator session in E:/GNSS.
+-- Never change the password or grants of an existing account.
+\set ON_ERROR_STOP on
+DO $check$
+BEGIN
+    IF current_user <> 'postgres' OR current_database() <> 'postgres'
+       OR inet_server_addr() IS DISTINCT FROM '127.0.0.1'::inet
+       OR inet_server_port() IS DISTINCT FROM 5432
+       OR current_setting('server_version_num')::int / 10000 <> 18 THEN
+        RAISE EXCEPTION 'Use the local PostgreSQL 18 admin session on 127.0.0.1:5432, database postgres.';
+    END IF;
+    IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'gnss_user')
+       OR EXISTS (SELECT FROM pg_database WHERE datname = 'gnss_map_matching') THEN
+        RAISE EXCEPTION 'GNSS role or database already exists. Stop and inspect before continuing.';
+    END IF;
+END
+$check$;
+
+CREATE DATABASE gnss_map_matching OWNER postgres TEMPLATE template0 ENCODING 'UTF8';
+\connect gnss_map_matching
+BEGIN;
+REVOKE ALL ON DATABASE gnss_map_matching FROM PUBLIC;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+SET LOCAL search_path = public;
+\ir postgres_schema.sql
+CREATE ROLE gnss_user LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+GRANT CONNECT ON DATABASE gnss_map_matching TO gnss_user;
+GRANT USAGE ON SCHEMA public TO gnss_user;
+GRANT SELECT, INSERT, UPDATE ON gnss_trajectories TO gnss_user;
+GRANT SELECT, INSERT, DELETE ON gnss_processing_runs, gnss_classification_points TO gnss_user;
+GRANT USAGE ON SEQUENCE gnss_classification_points_id_seq TO gnss_user;
+SET LOCAL password_encryption = 'scram-sha-256';
+\echo Enter a NEW password for the GNSS app twice. Keep it separate from the administrator password.
+\password gnss_user
+DO $check$
+BEGIN
+    IF NOT EXISTS (SELECT FROM pg_authid WHERE rolname = 'gnss_user' AND rolpassword IS NOT NULL) THEN
+        RAISE EXCEPTION 'No application password was set.';
+    END IF;
+END
+$check$;
+COMMIT;
+\echo Database created. Confirm the app password once more to test it and save the local configuration.
+\! E:/GNSS/.venv/Scripts/python.exe -B E:/GNSS/scripts/step16_configure.py

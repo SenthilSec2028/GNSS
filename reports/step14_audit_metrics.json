@@ -1,0 +1,538 @@
+{
+  "pipeline_init_sec": 23.99,
+  "total_runtime_sec": 1640.26,
+  "total_input_rows": 306214,
+  "total_anchors_per_model": 30625,
+  "total_anchor_predictions_saved": 91875,
+  "validation_db_path": "E:/GNSS/data/runtime/step14_full_validation.db",
+  "validation_db_bytes": 37740544,
+  "peak_python_heap_mb": 509.49,
+  "final_rss_mb": -1.0,
+  "peak_rss_mb": -1.0,
+  "parity_report": {
+    "trajectory_01": {
+      "rows_compared": 70341,
+      "key_match": true,
+      "nan_mask_mismatches": 0,
+      "max_abs_diff": 0.0,
+      "worst_col": "",
+      "infinite_feature_values": 0,
+      "feature_extract_sec": 30.642
+    },
+    "trajectory_02": {
+      "rows_compared": 85561,
+      "key_match": true,
+      "nan_mask_mismatches": 0,
+      "max_abs_diff": 0.0,
+      "worst_col": "",
+      "infinite_feature_values": 0,
+      "feature_extract_sec": 87.62
+    },
+    "trajectory_03": {
+      "rows_compared": 70411,
+      "key_match": true,
+      "nan_mask_mismatches": 0,
+      "max_abs_diff": 0.0,
+      "worst_col": "",
+      "infinite_feature_values": 0,
+      "feature_extract_sec": 64.814
+    },
+    "trajectory_04": {
+      "rows_compared": 79901,
+      "key_match": true,
+      "nan_mask_mismatches": 0,
+      "max_abs_diff": 0.0,
+      "worst_col": "",
+      "infinite_feature_values": 0,
+      "feature_extract_sec": 78.345
+    }
+  },
+  "slice_diag_t1_s0_n2500": {
+    "baseline": {
+      "n_anchors": 251,
+      "matched_highway_counts": {
+        "secondary": 187,
+        "residential": 44,
+        "primary": 20
+      },
+      "predicted_class_counts": {
+        "URBAN_ARTERIAL_OR_COLLECTOR": 187,
+        "SERVICE_ROAD": 41,
+        "UNCERTAIN": 23
+      },
+      "abstention_buckets": {
+        "classified": 228,
+        "insufficient_valid_features": 23
+      },
+      "prob_hw_stats": {
+        "count": 228.0,
+        "mean": 0.117,
+        "std": 0.0843,
+        "min": 0.0153,
+        "25%": 0.0485,
+        "50%": 0.1008,
+        "75%": 0.1622,
+        "max": 0.4195
+      },
+      "sog_stats": {
+        "count": 251.0,
+        "mean": 8.859,
+        "std": 4.865,
+        "min": 0.01,
+        "25%": 5.41,
+        "50%": 9.82,
+        "75%": 13.065,
+        "max": 15.23
+      },
+      "missing_feat_counts": {
+        "0": 201,
+        "2": 2,
+        "3": 3,
+        "4": 8,
+        "5": 4,
+        "7": 8,
+        "8": 2,
+        "10": 3,
+        "11": 17,
+        "13": 1,
+        "16": 1,
+        "22": 1
+      }
+    },
+    "primary": {
+      "n_anchors": 251,
+      "matched_highway_counts": {
+        "secondary": 187,
+        "residential": 44,
+        "primary": 20
+      },
+      "predicted_class_counts": {
+        "URBAN_ARTERIAL_OR_COLLECTOR": 190,
+        "SERVICE_ROAD": 41,
+        "UNCERTAIN": 20
+      },
+      "abstention_buckets": {
+        "classified": 231,
+        "insufficient_valid_features": 20
+      },
+      "prob_hw_stats": {
+        "count": 231.0,
+        "mean": 0.1027,
+        "std": 0.0695,
+        "min": 0.0199,
+        "25%": 0.0528,
+        "50%": 0.0862,
+        "75%": 0.1326,
+        "max": 0.4537
+      },
+      "sog_stats": {
+        "count": 251.0,
+        "mean": 8.859,
+        "std": 4.865,
+        "min": 0.01,
+        "25%": 5.41,
+        "50%": 9.82,
+        "75%": 13.065,
+        "max": 15.23
+      },
+      "missing_feat_counts": {
+        "0": 201,
+        "2": 2,
+        "3": 3,
+        "4": 8,
+        "5": 4,
+        "7": 8,
+        "8": 2,
+        "10": 3,
+        "11": 17,
+        "13": 1,
+        "16": 1,
+        "22": 1
+      }
+    },
+    "secondary": {
+      "n_anchors": 251,
+      "matched_highway_counts": {
+        "secondary": 187,
+        "residential": 44,
+        "primary": 20
+      },
+      "predicted_class_counts": {
+        "URBAN_ARTERIAL_OR_COLLECTOR": 207,
+        "SERVICE_ROAD": 41,
+        "UNCERTAIN": 3
+      },
+      "abstention_buckets": {
+        "classified": 248,
+        "insufficient_valid_features": 3
+      },
+      "prob_hw_stats": {
+        "count": 248.0,
+        "mean": 0.0478,
+        "std": 0.0381,
+        "min": 0.006,
+        "25%": 0.0224,
+        "50%": 0.0338,
+        "75%": 0.062,
+        "max": 0.2023
+      },
+      "sog_stats": {
+        "count": 251.0,
+        "mean": 8.859,
+        "std": 4.865,
+        "min": 0.01,
+        "25%": 5.41,
+        "50%": 9.82,
+        "75%": 13.065,
+        "max": 15.23
+      },
+      "missing_feat_counts": {
+        "0": 201,
+        "2": 2,
+        "3": 3,
+        "4": 8,
+        "5": 4,
+        "7": 8,
+        "8": 2,
+        "10": 3,
+        "11": 17,
+        "13": 1,
+        "16": 1,
+        "22": 1
+      }
+    },
+    "first_motorway_epoch_in_t1": 5390,
+    "first_set_f_highway_epoch_in_t1": 5410
+  },
+  "mw_audit": {
+    "baseline": {
+      "total_mw_and_link_anchors": 3499,
+      "predicted_counts": {
+        "HIGHWAY": 2809,
+        "SERVICE_ROAD": 201,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0,
+        "UNCERTAIN": 489
+      },
+      "prob_hw_mean": 0.8096,
+      "prob_hw_median": 0.9014,
+      "prob_hw_p10": 0.5029,
+      "mw_only_total": 2325,
+      "mw_only_highway_pred": 2028,
+      "mw_link_total": 1174,
+      "mw_link_highway_pred": 781,
+      "abstention_buckets_on_mw": {
+        "classified": 3010,
+        "ensemble_gate_or_disagreement": 390,
+        "insufficient_valid_features": 99
+      }
+    },
+    "primary": {
+      "total_mw_and_link_anchors": 3499,
+      "predicted_counts": {
+        "HIGHWAY": 2966,
+        "SERVICE_ROAD": 175,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0,
+        "UNCERTAIN": 358
+      },
+      "prob_hw_mean": 0.8364,
+      "prob_hw_median": 0.9236,
+      "prob_hw_p10": 0.5915,
+      "mw_only_total": 2325,
+      "mw_only_highway_pred": 2116,
+      "mw_link_total": 1174,
+      "mw_link_highway_pred": 850,
+      "abstention_buckets_on_mw": {
+        "classified": 3141,
+        "ensemble_gate_or_disagreement": 267,
+        "insufficient_valid_features": 91
+      }
+    },
+    "secondary": {
+      "total_mw_and_link_anchors": 3499,
+      "predicted_counts": {
+        "HIGHWAY": 3183,
+        "SERVICE_ROAD": 176,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0,
+        "UNCERTAIN": 140
+      },
+      "prob_hw_mean": 0.8772,
+      "prob_hw_median": 0.9435,
+      "prob_hw_p10": 0.7116,
+      "mw_only_total": 2325,
+      "mw_only_highway_pred": 2202,
+      "mw_link_total": 1174,
+      "mw_link_highway_pred": 981,
+      "abstention_buckets_on_mw": {
+        "classified": 3359,
+        "ensemble_gate_or_disagreement": 140
+      }
+    }
+  },
+  "agreement_by_trajectory": [
+    {
+      "trajectory_id": "trajectory_01",
+      "n_anchors": 7035,
+      "agree_F_vs_A": 6730,
+      "agree_F_vs_G": 5310,
+      "agree_A_vs_G": 5168,
+      "agree_all_3": 5094
+    },
+    {
+      "trajectory_id": "trajectory_02",
+      "n_anchors": 8557,
+      "agree_F_vs_A": 8178,
+      "agree_F_vs_G": 6573,
+      "agree_A_vs_G": 6368,
+      "agree_all_3": 6288
+    },
+    {
+      "trajectory_id": "trajectory_03",
+      "n_anchors": 7042,
+      "agree_F_vs_A": 6673,
+      "agree_F_vs_G": 5180,
+      "agree_A_vs_G": 4988,
+      "agree_all_3": 4910
+    },
+    {
+      "trajectory_id": "trajectory_04",
+      "n_anchors": 7991,
+      "agree_F_vs_A": 7585,
+      "agree_F_vs_G": 5749,
+      "agree_A_vs_G": 5503,
+      "agree_all_3": 5431
+    }
+  ],
+  "agreement_pooled": {
+    "n_anchors": 30625,
+    "agree_F_vs_A": 29166,
+    "agree_F_vs_G": 22812,
+    "agree_A_vs_G": 22027,
+    "agree_all_3": 21723
+  },
+  "osm_xtab_all": {
+    "baseline": {
+      "motorway": {
+        "HIGHWAY": 2028,
+        "SERVICE_ROAD": 108,
+        "UNCERTAIN": 189,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "motorway_link": {
+        "HIGHWAY": 781,
+        "SERVICE_ROAD": 93,
+        "UNCERTAIN": 300,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "primary": {
+        "HIGHWAY": 717,
+        "SERVICE_ROAD": 68,
+        "UNCERTAIN": 2138,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 8194
+      },
+      "primary_link": {
+        "HIGHWAY": 0,
+        "SERVICE_ROAD": 1,
+        "UNCERTAIN": 0,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "residential": {
+        "HIGHWAY": 0,
+        "SERVICE_ROAD": 634,
+        "UNCERTAIN": 527,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "secondary": {
+        "HIGHWAY": 683,
+        "SERVICE_ROAD": 189,
+        "UNCERTAIN": 2352,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 7429
+      },
+      "service": {
+        "HIGHWAY": 0,
+        "SERVICE_ROAD": 767,
+        "UNCERTAIN": 416,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "tertiary": {
+        "HIGHWAY": 0,
+        "SERVICE_ROAD": 45,
+        "UNCERTAIN": 1208,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 1758
+      }
+    },
+    "primary": {
+      "motorway": {
+        "HIGHWAY": 2116,
+        "SERVICE_ROAD": 83,
+        "UNCERTAIN": 126,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "motorway_link": {
+        "HIGHWAY": 850,
+        "SERVICE_ROAD": 92,
+        "UNCERTAIN": 232,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "primary": {
+        "HIGHWAY": 825,
+        "SERVICE_ROAD": 83,
+        "UNCERTAIN": 1821,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 8388
+      },
+      "primary_link": {
+        "HIGHWAY": 0,
+        "SERVICE_ROAD": 1,
+        "UNCERTAIN": 0,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "residential": {
+        "HIGHWAY": 0,
+        "SERVICE_ROAD": 655,
+        "UNCERTAIN": 506,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "secondary": {
+        "HIGHWAY": 742,
+        "SERVICE_ROAD": 202,
+        "UNCERTAIN": 2028,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 7681
+      },
+      "service": {
+        "HIGHWAY": 0,
+        "SERVICE_ROAD": 816,
+        "UNCERTAIN": 367,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "tertiary": {
+        "HIGHWAY": 0,
+        "SERVICE_ROAD": 45,
+        "UNCERTAIN": 1113,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 1853
+      }
+    },
+    "secondary": {
+      "motorway": {
+        "HIGHWAY": 2202,
+        "SERVICE_ROAD": 48,
+        "UNCERTAIN": 75,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "motorway_link": {
+        "HIGHWAY": 981,
+        "SERVICE_ROAD": 128,
+        "UNCERTAIN": 65,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "primary": {
+        "HIGHWAY": 8,
+        "SERVICE_ROAD": 120,
+        "UNCERTAIN": 21,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 10968
+      },
+      "primary_link": {
+        "HIGHWAY": 0,
+        "SERVICE_ROAD": 1,
+        "UNCERTAIN": 0,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "residential": {
+        "HIGHWAY": 0,
+        "SERVICE_ROAD": 1149,
+        "UNCERTAIN": 12,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "secondary": {
+        "HIGHWAY": 0,
+        "SERVICE_ROAD": 229,
+        "UNCERTAIN": 19,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 10405
+      },
+      "service": {
+        "HIGHWAY": 0,
+        "SERVICE_ROAD": 1183,
+        "UNCERTAIN": 0,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 0
+      },
+      "tertiary": {
+        "HIGHWAY": 0,
+        "SERVICE_ROAD": 45,
+        "UNCERTAIN": 0,
+        "URBAN_ARTERIAL_OR_COLLECTOR": 2966
+      }
+    }
+  },
+  "db_classification_summary": {
+    "storage_backend": "sqlite_test",
+    "postgresql_connected": false,
+    "total_trajectories": 4,
+    "total_unique_runs": 12,
+    "primary_anchors_classified": 30625,
+    "primary_class_counts": {
+      "HIGHWAY": 4533,
+      "SERVICE_ROAD": 1977,
+      "URBAN_ARTERIAL_OR_COLLECTOR": 17922,
+      "UNCERTAIN": 6193
+    },
+    "road_switches_nearest_total": 4564,
+    "road_switches_hmm_total": 2767,
+    "switch_reduction_pct": 39.37,
+    "mean_ehpe_m": 1.166,
+    "mean_nearest_snap_m": 2.925,
+    "mean_hmm_snap_m": 3.033,
+    "mean_hmm_conf": 0.7463,
+    "by_model_tier": {
+      "secondary": {
+        "model_name": "OSM-Assisted Multi (Set G)",
+        "runs": 4,
+        "anchors": 30625,
+        "class_counts": {
+          "HIGHWAY": 3191,
+          "SERVICE_ROAD": 2903,
+          "URBAN_ARTERIAL_OR_COLLECTOR": 24339,
+          "UNCERTAIN": 192
+        }
+      },
+      "primary": {
+        "model_name": "Tag-Free Multi (Set F)",
+        "runs": 4,
+        "anchors": 30625,
+        "class_counts": {
+          "HIGHWAY": 4533,
+          "SERVICE_ROAD": 1977,
+          "URBAN_ARTERIAL_OR_COLLECTOR": 17922,
+          "UNCERTAIN": 6193
+        }
+      },
+      "baseline": {
+        "model_name": "GNSS-Only (Set A)",
+        "runs": 4,
+        "anchors": 30625,
+        "class_counts": {
+          "HIGHWAY": 4209,
+          "SERVICE_ROAD": 1905,
+          "URBAN_ARTERIAL_OR_COLLECTOR": 17381,
+          "UNCERTAIN": 7130
+        }
+      }
+    },
+    "note": "Primary totals reflect the default Tag-Free Multi (Set F) runs; model predictions are exploratory prototype outputs, not verified ground truth."
+  },
+  "protected_hashes_unchanged": true,
+  "step13_db_unchanged": true,
+  "step13_db_sha256": "841d2129664dd179827409a744dd3b5de93ddd3eff4fab7193ca4e26edce8867",
+  "protected_sha256": {
+    "data/labels/seattle/seattle_human_review_decisions_v1.csv": "e96bcb567461ed62e170830716b15414b1013afc2fd37003b80e9953aa872806",
+    "data/processed/amazon_gnss/human_verified_ml_features.csv": "7ebdf2fb9dfcd582c99cda8704ebf2edd49c61640937b3070a69b27271a89f59",
+    "data/processed/amazon_gnss/amazon_gnss_features_v2.csv": "99eb510ff2d0371248aece2e3f137a73bda413463b20a50346f41d2f9f3813c5",
+    "data/processed/amazon_gnss/amazon_gnss_all_trajectories.csv": "57a299a339bfc59d5bab5c84e03bf953c08d7d5341b76894d19a6a4332d8e0db",
+    "data/labels/seattle/seattle_roads_labeled_v2.geojson": "570849533c7bdedf1157bfa39b12ddfbe2c3fea11ef8358c639f43d04be7c200",
+    "data/labels/seattle/seattle_advanced_predictions_v1.csv": "38ba4793cf1ab434d6e57f0290dae9f0f6705f94c5d84cb5b022cdca2479414b",
+    "ml/models/seattle_exploratory_logreg_v1.joblib": "3cbb60904c297370026ab3d74c67a2d632f138dcbff9bab4e6355e5f388fed5a",
+    "ml/models/seattle_exploratory_rf_v1.joblib": "6fb2dc2fce6c2cb85f6993e9b04837c736ea1164845d1e55d590f58b3df43d92",
+    "ml/models/seattle_final_gnss_only_set_a_v1.joblib": "f2da21092cb18869836da267ad3b5d667865b3d70b999c5e952ee307f3fe144b",
+    "ml/models/seattle_final_tag_free_multi_set_f_v1.joblib": "b02b3dbd67151aa0cdaec1476ada0238f095345530972748564a4a8dd2e0300a",
+    "ml/models/seattle_final_osm_assisted_set_g_v1.joblib": "d135abf6a75ee9883e790d3cd98ae07398a9223a2b7fa90e085149e40529d210",
+    "ml/models/seattle_final_models_manifest_v1.json": "f79bc9ae7493a04469259c5f71ae2b15d6b0e602e098f896924ddabe9c5b995a",
+    "reports/step11_independent_validation_report.md": "e80e21937d49989b4852539bc505d34250abee7933f3f48c4da16819b44ac003"
+  }
+}

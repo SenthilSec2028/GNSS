@@ -1,0 +1,104 @@
+/* ── App Layout ─────────────────────────────── */
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.app-header {
+  background: #1e293b;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid #334155;
+}
+
+.app-header h1 {
+  font-size: 1.5rem;
+  color: #f1f5f9;
+}
+
+.app-header p {
+  font-size: 0.875rem;
+  color: #94a3b8;
+}
+
+.app-main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── Sidebar ───────────────────────────────── */
+
+.sidebar {
+  width: 360px;
+  background: #1e293b;
+  padding: 1.5rem;
+  overflow-y: auto;
+  border-right: 1px solid #334155;
+}
+
+.results-panel {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: #0f172a;
+  border-radius: 8px;
+  border: 1px solid #334155;
+}
+
+.results-panel h3 {
+  margin-bottom: 0.75rem;
+  color: #38bdf8;
+}
+
+/* ── Map ───────────────────────────────────── */
+
+.map-container {
+  flex: 1;
+}
+
+.map-container .leaflet-container {
+  height: 100%;
+  width: 100%;
+}
+
+/* ── Upload ─────────────────────────────────── */
+
+.upload-area {
+  border: 2px dashed #475569;
+  border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.upload-area:hover {
+  border-color: #38bdf8;
+}
+
+.upload-area input[type="file"] {
+  display: none;
+}
+
+.btn-classify {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-classify:hover {
+  background: #1d4ed8;
+}
+
+.btn-classify:disabled {
+  background: #475569;
+  cursor: not-allowed;
+}

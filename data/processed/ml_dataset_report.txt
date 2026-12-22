@@ -1,0 +1,84 @@
+==============================================================================
+ML DATASET PREPARATION REPORT — NGSIM US-101 (UNLABELED)
+==============================================================================
+Generated (UTC)   : 2026-11-28 18:59:27 UTC
+Output Dataset    : data/processed/ml_features.csv
+Total Records     : 3,145,725
+Unique Vehicles   : 4,824 (by Time_Period + Vehicle_ID)
+
+1. PREREQUISITE VALIDATION
+------------------------------------------------------------------------------
+  OSM Road Features       : 8,972
+  OSM Road Categories     : {'service': 7613, 'primary': 544, 'secondary': 425, 'motorway_link': 232, 'motorway': 158}
+  Trajectory & Map-Matched Alignment: Verified 1:1 row correspondence.
+
+2. FEATURE SCHEMA & EXCLUSIONS
+------------------------------------------------------------------------------
+  Sequence Identifiers (excluded from X) : Time_Period, Vehicle_ID, Frame_ID, Global_Time
+  Predictive Features (27)               :
+    speed_mps, accel_mps2, speed_diff_mps, accel_diff_mps2, jerk_mps3, step_displacement_m, dt_s, heading_deg, heading_change_deg, speed_roll1s_mean_mps, speed_roll1s_std_mps, accel_roll1s_mean_mps2, lane_id, v_class, v_length_m, v_width_m, space_hdwy_m, time_hdwy_s, nearest_distance_m, second_nearest_distance_m, ambiguity_margin_m, candidate_count, confidence_score, matched_highway, matched_lanes_num, matched_maxspeed_kmh, matched_oneway_bin
+  Target Columns (unlabeled)             : road_label, label_status
+
+3. HEADING & TEMPORAL FEATURE VALIDITY
+------------------------------------------------------------------------------
+  Valid heading_deg observations (>= 0.5 m displacement): 2,570,501 (81.71%)
+  Stationary/low-displacement points have heading_deg = NaN to avoid
+  quantization noise; first frames per vehicle have NaN temporal diffs.
+
+4. MISSING VALUE COUNTS PER COLUMN
+------------------------------------------------------------------------------
+  Time_Period                 :          0 (  0.00%)
+  Vehicle_ID                  :          0 (  0.00%)
+  Frame_ID                    :          0 (  0.00%)
+  Global_Time                 :          0 (  0.00%)
+  speed_mps                   :          0 (  0.00%)
+  accel_mps2                  :          0 (  0.00%)
+  speed_diff_mps              :      4,824 (  0.15%)
+  accel_diff_mps2             :      4,824 (  0.15%)
+  jerk_mps3                   :      4,824 (  0.15%)
+  step_displacement_m         :      4,824 (  0.15%)
+  dt_s                        :      4,824 (  0.15%)
+  heading_deg                 :    575,224 ( 18.29%)
+  heading_change_deg          :    587,392 ( 18.67%)
+  speed_roll1s_mean_mps       :          0 (  0.00%)
+  speed_roll1s_std_mps        :          0 (  0.00%)
+  accel_roll1s_mean_mps2      :          0 (  0.00%)
+  lane_id                     :          0 (  0.00%)
+  v_class                     :          0 (  0.00%)
+  v_length_m                  :          0 (  0.00%)
+  v_width_m                   :          0 (  0.00%)
+  space_hdwy_m                :          0 (  0.00%)
+  time_hdwy_s                 :          0 (  0.00%)
+  nearest_distance_m          :          0 (  0.00%)
+  second_nearest_distance_m   :          0 (  0.00%)
+  ambiguity_margin_m          :          0 (  0.00%)
+  candidate_count             :          0 (  0.00%)
+  confidence_score            :          0 (  0.00%)
+  matched_highway             :          0 (  0.00%)
+  matched_lanes_num           :          0 (  0.00%)
+  matched_maxspeed_kmh        :    403,941 ( 12.84%)
+  matched_oneway_bin          :          0 (  0.00%)
+  road_label                  :  3,145,725 (100.00%)
+  label_status                :          0 (  0.00%)
+
+5. LABEL AVAILABILITY & GROUND-TRUTH GAP ANALYSIS
+------------------------------------------------------------------------------
+  Matched OSM highway tag distribution: {'motorway': 2695130, 'motorway_link': 403941, 'primary': 46654}
+  Matched OSM service-road observations: 0 (0.00%)
+
+  STATUS: UNLABELED DATASET
+  Reliable highway vs. service-road ground-truth labels are NOT available
+  in NGSIM US-101 because:
+    1. US-101 (Hollywood Freeway) is a freeway mainline + ramp corridor
+       with no parallel frontage/service road.
+    2. Nearest-road OSM matching (e.g., 1.48% 'primary' near underpasses)
+       is a geometric baseline, not verified ground truth.
+    3. Speed thresholds must NOT be used to fabricate facility labels.
+
+  ADDITIONAL GROUND TRUTH NEEDED FOR SUPERVISED TRAINING:
+    - Real GNSS trajectories (1 Hz or higher, with HDOP/satellites/SNR)
+      collected along corridors containing BOTH highways and parallel
+      service/frontage roads.
+    - Verified facility labels per segment/trip (e.g. via dashcam video,
+      field survey logs, or human-verified map-matching).
+==============================================================================

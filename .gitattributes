@@ -1,0 +1,22 @@
+# Keep checksummed inputs, outputs and model files byte-for-byte intact.
+* -text
+
+# Large data files use Git LFS.
+"/data/labels/seattle/amazon_gnss_trajectory_labels_v2.csv" filter=lfs diff=lfs merge=lfs -text
+"/data/processed/amazon_gnss/amazon_gnss_all_trajectories.csv" filter=lfs diff=lfs merge=lfs -text
+"/data/processed/amazon_gnss/amazon_gnss_features.csv" filter=lfs diff=lfs merge=lfs -text
+"/data/processed/amazon_gnss/amazon_gnss_features_v2.csv" filter=lfs diff=lfs merge=lfs -text
+"/data/processed/amazon_gnss/amazon_gnss_map_matched.csv" filter=lfs diff=lfs merge=lfs -text
+"/data/processed/ml_features.csv" filter=lfs diff=lfs merge=lfs -text
+"/data/processed/us101_map_matched.csv" filter=lfs diff=lfs merge=lfs -text
+"/data/processed/us101_trajectories.csv" filter=lfs diff=lfs merge=lfs -text
+"/data/raw/ngsim/US-101-LosAngeles-CA/us-101-aerial-ortho-photos.zip" filter=lfs diff=lfs merge=lfs -text
+"/data/raw/ngsim/US-101-LosAngeles-CA/us-101-aerial-ortho-photos/aerial-ortho-photos/LA-UniversalStudios.tif" filter=lfs diff=lfs merge=lfs -text
+"/data/raw/ngsim/US-101-LosAngeles-CA/us-101-vehicle-trajectory-data.zip" filter=lfs diff=lfs merge=lfs -text
+"/data/raw/ngsim/US-101-LosAngeles-CA/us-101-vehicle-trajectory-data/vehicle-trajectory-data/0750am-0805am/trajectories-0750am-0805am.csv" filter=lfs diff=lfs merge=lfs -text
+"/data/raw/ngsim/US-101-LosAngeles-CA/us-101-vehicle-trajectory-data/vehicle-trajectory-data/0750am-0805am/trajectories-0750am-0805am.txt" filter=lfs diff=lfs merge=lfs -text
+"/data/raw/ngsim/US-101-LosAngeles-CA/us-101-vehicle-trajectory-data/vehicle-trajectory-data/0805am-0820am/trajectories-0805am-0820am.csv" filter=lfs diff=lfs merge=lfs -text
+"/data/raw/ngsim/US-101-LosAngeles-CA/us-101-vehicle-trajectory-data/vehicle-trajectory-data/0805am-0820am/trajectories-0805am-0820am.txt" filter=lfs diff=lfs merge=lfs -text
+"/data/raw/ngsim/US-101-LosAngeles-CA/us-101-vehicle-trajectory-data/vehicle-trajectory-data/0820am-0835am/trajectories-0820am-0835am.csv" filter=lfs diff=lfs merge=lfs -text
+"/data/raw/ngsim/US-101-LosAngeles-CA/us-101-vehicle-trajectory-data/vehicle-trajectory-data/0820am-0835am/trajectories-0820am-0835am.txt" filter=lfs diff=lfs merge=lfs -text
+"/data/raw/osm/seattle/washington-latest.osm.pbf" filter=lfs diff=lfs merge=lfs -text

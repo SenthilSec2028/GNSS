@@ -1,0 +1,115 @@
+==============================================================================
+NGSIM US-101 TRAJECTORY DATA PREPARATION & QUALITY REPORT
+==============================================================================
+Generated (UTC): 2026-11-28 18:36:43 UTC
+Combined Output : data/processed/us101_trajectories.csv
+
+1. SOURCE FILES & COLUMN CONSISTENCY
+------------------------------------------------------------------------------
+Expected Columns (18): Vehicle_ID, Frame_ID, Total_Frames, Global_Time, Local_X, Local_Y, Global_X, Global_Y, v_Length, v_Width, v_Class, v_Vel, v_Acc, Lane_ID, Preceeding, Following, Space_Hdwy, Time_Hdwy
+All source files verified for exact column name and order consistency.
+
+  - Period: 0750am-0805am
+    Path                    : data\raw\ngsim\US-101-LosAngeles-CA\us-101-vehicle-trajectory-data\vehicle-trajectory-data\0750am-0805am\trajectories-0750am-0805am.csv
+    Record Count            : 1,048,575
+    Unique Vehicle_IDs      : 1,993
+    Schema Consistent       : True
+    Missing Values          : None (0)
+    Invalid Numeric Values  : None (0)
+    Infinite Values         : None (0)
+    Duplicate (Veh, Frame)  : 0
+
+  - Period: 0805am-0820am
+    Path                    : data\raw\ngsim\US-101-LosAngeles-CA\us-101-vehicle-trajectory-data\vehicle-trajectory-data\0805am-0820am\trajectories-0805am-0820am.csv
+    Record Count            : 1,048,575
+    Unique Vehicle_IDs      : 1,533
+    Schema Consistent       : True
+    Missing Values          : None (0)
+    Invalid Numeric Values  : None (0)
+    Infinite Values         : None (0)
+    Duplicate (Veh, Frame)  : 0
+
+  - Period: 0820am-0835am
+    Path                    : data\raw\ngsim\US-101-LosAngeles-CA\us-101-vehicle-trajectory-data\vehicle-trajectory-data\0820am-0835am\trajectories-0820am-0835am.csv
+    Record Count            : 1,048,575
+    Unique Vehicle_IDs      : 1,298
+    Schema Consistent       : True
+    Missing Values          : None (0)
+    Invalid Numeric Values  : None (0)
+    Infinite Values         : None (0)
+    Duplicate (Veh, Frame)  : 0
+
+2. COMBINED DATASET SUMMARY
+------------------------------------------------------------------------------
+Total Records                     : 3,145,725
+Unique Vehicle Trajectories       : 4,824 (by Time_Period + Vehicle_ID)
+Unique Raw Vehicle_IDs            : 2,490 (Vehicle_ID resets per period)
+Combined Missing Values           : None (0)
+Duplicates (Period, Veh, Frame)   : 0
+Duplicates (Veh, Frame) ignoring Period : 484,529
+
+3. INVALID / DOMAIN NUMERIC CHECKS
+------------------------------------------------------------------------------
+  negative_v_Vel                : 0
+  zero_v_Vel                    : 59,281
+  negative_v_Length             : 0
+  negative_v_Width              : 0
+  non_positive_Frame_ID         : 0
+  non_positive_Total_Frames     : 0
+  non_positive_Global_Time      : 0
+  negative_Space_Hdwy           : 0
+  negative_Time_Hdwy            : 0
+
+4. SPEED (v_Vel) & ACCELERATION (v_Acc) SUMMARY
+------------------------------------------------------------------------------
+Note: NGSIM US-101 units are feet/second (ft/s) and feet/second^2 (ft/s^2).
+
+  v_Vel (ft/s):
+    Min / Max    : 0.000 / 95.300 ft/s (0.00 / 104.57 km/h)
+    Mean / Std   : 31.264 / 14.673 ft/s (34.31 km/h mean)
+    Median       : 32.180 ft/s (35.31 km/h)
+    P01 / P05    : 0.000 / 5.000 ft/s
+    P95 / P99    : 55.000 / 64.270 ft/s
+
+  v_Acc (ft/s^2):
+    Min / Max    : -11.200 / 11.200 ft/s^2 (-3.414 / 3.414 m/s^2)
+    Mean / Std   : 0.168 / 4.619 ft/s^2
+    Median       : 0.000 ft/s^2
+    P01 / P05    : -11.200 / -8.900 ft/s^2
+    P95 / P99    : 9.630 / 11.200 ft/s^2
+
+5. LANE_ID & VEHICLE CLASS DISTRIBUTION
+------------------------------------------------------------------------------
+  Lane_ID counts:
+    Lane  1: 650,331
+    Lane  2: 655,305
+    Lane  3: 618,865
+    Lane  4: 608,979
+    Lane  5: 557,501
+    Lane  6: 41,074
+    Lane  7: 9,635
+    Lane  8: 4,035
+  v_Class counts (1=Motorcycle, 2=Auto, 3=Truck):
+    Class 1: 19,245
+    Class 2: 3,062,862
+    Class 3: 63,618
+
+6. CONSTRAINTS & LIMITATIONS FOR HIGHWAY vs SERVICE ROAD CLASSIFICATION
+------------------------------------------------------------------------------
+  1. Coordinate System: Global_X and Global_Y are projected State Plane
+     coordinates (California Zone 5, NAD83, US Survey Feet) -- NOT WGS-84
+     latitude/longitude. No GPS coordinates were fabricated.
+  2. No Facility Labels: NGSIM US-101 captures a ~640 m (2,100 ft) freeway
+     mainline section with an auxiliary lane and on/off-ramps (Lanes 1-8).
+     It does NOT include a parallel frontage/service road.
+  3. No Heuristic Labeling: Highway vs service-road labels were NOT
+     assigned from speed or Lane_ID, as slow freeway congestion and
+     high-speed service roads overlap significantly.
+  4. Sensor Modality Gap: NGSIM trajectories are extracted from overhead
+     video cameras at 10 Hz, not GNSS receivers; they lack GNSS noise,
+     multipath, HDOP, and variable sampling characteristics.
+  5. Known NGSIM Noise: Raw NGSIM speed/acceleration values exhibit
+     measurement differentiation noise and occasional trajectory artifacts.
+  6. Vehicle_ID Scope: Vehicle_ID resets in each 15-minute file, so
+     Time_Period was added to uniquely identify each vehicle trajectory.
+==============================================================================

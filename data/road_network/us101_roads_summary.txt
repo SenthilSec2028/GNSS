@@ -1,0 +1,38 @@
+==============================================================================
+OSM ROAD NETWORK COLLECTION SUMMARY — US-101 NGSIM STUDY AREA
+==============================================================================
+Generated (UTC)    : 2026-11-28 18:52:59 UTC
+Source Shapefile   : data/raw/ngsim/US-101-LosAngeles-CA/us-101-gis-files/gis-files/US-101.shp
+Source CRS         : EPSG:2229 (NAD83 / California Zone 5, ftUS)
+Raw Bounds (ftUS)  : (6448450.0, 1868575.0, 6457300.0, 1877150.0)
+Study BBox (WGS84) : west=-118.374093, south=34.126353, east=-118.344948, north=34.150002
+Analysis CRS       : EPSG:32611 (WGS 84 / UTM zone 11N, meters)
+Output GeoJSON CRS : EPSG:4326 (RFC 7946 standard)
+Output File        : data/road_network/us101_roads.geojson
+
+1. ROAD CATEGORY COUNTS & LENGTHS
+------------------------------------------------------------------------------
+Total Road Features : 8,972
+Total Road Length   : 150,740.76 m (150.741 km)
+
+  OSM highway tag      Features   Total Length (m)
+  ------------------ ---------- ------------------
+  motorway                  158           7,793.14
+  trunk                       0               0.00
+  primary                   544          12,087.57
+  secondary                 425           8,760.12
+  service                 7,613         116,502.54
+  motorway_link             232           5,597.39
+  trunk_link                  0               0.00
+
+2. PRESERVED ATTRIBUTE COLUMNS
+------------------------------------------------------------------------------
+  u, v, key, osmid, highway, lanes, maxspeed, name, oneway, reversed, length, service, bridge, ref, access, tunnel, junction, length_m, analysis_crs
+
+3. IMPORTANT VALIDATION NOTE
+------------------------------------------------------------------------------
+  OSM highway=* tags are preserved as raw map attributes and are NOT
+  assumed to be ground-truth highway vs service-road classification labels.
+  Label mapping and validation against the study area will be performed
+  in a subsequent validation step.
+==============================================================================

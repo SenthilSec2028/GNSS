@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+  # ── PostgreSQL + PostGIS ─────────────────────
+  db:
+    image: postgis/postgis:15-3.4
+    container_name: gnss-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gnss_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gnss_password}
+      POSTGRES_DB: ${POSTGRES_DB:-gnss_map_matching}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gnss_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── FastAPI Backend ──────────────────────────
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    container_name: gnss-backend
+    restart: unless-stopped
+    env_file: ../.env
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ../ml/models:/app/ml/models:ro
+      - ../data:/app/data
+
+  # ── React Frontend ───────────────────────────
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    container_name: gnss-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
